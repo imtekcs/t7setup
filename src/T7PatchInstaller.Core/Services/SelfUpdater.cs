@@ -31,7 +31,7 @@ public static class SelfUpdater
         }
         catch (Exception ex)
         {
-            Logger.Warn($"Could not check for installer updates: {ex.Message}");
+            Logger.Info($"Installer update check unavailable: {ex.Message}");
             return null;
         }
     }

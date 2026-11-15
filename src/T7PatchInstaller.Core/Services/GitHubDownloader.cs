@@ -171,19 +171,21 @@ public class GitHubDownloader
                     var total = response.Content.Headers.ContentRange?.Length
                                ?? ((response.Content.Headers.ContentLength ?? -1L) + downloaded);
                     await using var remote = await response.Content.ReadAsStreamAsync(cancellationToken);
-                    await using var local = new FileStream(
+                    await using (var local = new FileStream(
                         tempPath,
                         downloaded == 0 ? System.IO.FileMode.Create : System.IO.FileMode.Append,
                         FileAccess.Write,
-                        FileShare.None);
-                    var buffer = new byte[81920];
-                    int read;
-                    while ((read = await remote.ReadAsync(buffer, cancellationToken)) > 0)
+                        FileShare.None))
                     {
-                        await local.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-                        downloaded += read;
-                        if (total > 0)
-                            progress?.Report(downloaded * 100.0 / total);
+                        var buffer = new byte[81920];
+                        int read;
+                        while ((read = await remote.ReadAsync(buffer, cancellationToken)) > 0)
+                        {
+                            await local.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                            downloaded += read;
+                            if (total > 0)
+                                progress?.Report(downloaded * 100.0 / total);
+                        }
                     }
 
                     return await File.ReadAllBytesAsync(tempPath, cancellationToken);
