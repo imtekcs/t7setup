@@ -1,15 +1,17 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using T7PatchInstaller.Core.Models;
 
 namespace T7PatchInstaller.Core.Services;
+
+internal sealed record InstallManifest(string BackupFolder, IReadOnlyList<string> Files);
 
 public class PatchInstaller
 {
     private const string ManifestFileName = "T7PatchInstaller.install.json";
 
     public record PlannedFile(string RelativePath, string SourcePath, string DestPath, bool WillOverwrite);
-    private sealed record InstallManifest(string BackupFolder, IReadOnlyList<string> Files);
 
     public List<PlannedFile> Plan(string extractedPatchFolder, string gamePath)
     {
@@ -102,7 +104,7 @@ public class PatchInstaller
                 plan.Select(file => file.RelativePath).ToArray());
             File.WriteAllText(
                 Path.Combine(game.Path, ManifestFileName),
-                JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+                JsonSerializer.Serialize(manifest, PatchInstallerJsonSerializerContext.Default.InstallManifest));
         }
         catch
         {
@@ -196,7 +198,9 @@ public class PatchInstaller
 
             try
             {
-                return JsonSerializer.Deserialize<InstallManifest>(File.ReadAllText(path));
+                return JsonSerializer.Deserialize(
+                    File.ReadAllText(path),
+                    PatchInstallerJsonSerializerContext.Default.InstallManifest);
             }
             catch (Exception ex)
             {
@@ -221,4 +225,10 @@ public class PatchInstaller
         Write("Also use a recent Proton version (Proton Experimental or GE recommended).");
         Write("Edit t7patch.conf in the game folder if you need a network password or other settings.");
     }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSerializable(typeof(InstallManifest))]
+internal partial class PatchInstallerJsonSerializerContext : JsonSerializerContext
+{
 }
