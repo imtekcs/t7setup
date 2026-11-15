@@ -4,6 +4,7 @@
         x:Class="T7PatchInstaller.Gui.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="T7 Patch Installer"
+        Icon="avares://T7PatchInstaller.Gui/Assets/icon.ico"
         Width="780" Height="700"
         MinWidth="600" MinHeight="520"
         WindowStartupLocation="CenterScreen"
@@ -45,6 +46,7 @@
       <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0" HorizontalAlignment="Right">
         <Button Content="Open Folder" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding CanPostInstall}" />
         <Button Content="Launch via Steam" Command="{Binding LaunchSteamCommand}" IsEnabled="{Binding CanPostInstall}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}" />
         <Button Content="Install" Command="{Binding InstallCommand}" IsEnabled="{Binding CanInstall}"
                 FontWeight="SemiBold" Padding="20,8" />
       </StackPanel>

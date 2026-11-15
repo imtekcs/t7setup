@@ -26,6 +26,7 @@ public class MainViewModel : ObservableObject
     private bool _createBackup = true;
     private bool _dryRun;
     private bool _installSucceeded;
+    private CancellationTokenSource? _installCancellation;
 
     public MainViewModel() : this(null!) { } // design-time
 
@@ -43,6 +44,7 @@ public class MainViewModel : ObservableObject
         DetectCommand = new RelayCommand(async () => await DetectAsync(), () => !IsBusy);
         BrowseCommand = new RelayCommand(async () => await BrowseAsync(), () => !IsBusy);
         InstallCommand = new RelayCommand(async () => await InstallAsync(), () => CanInstall);
+        CancelCommand = new RelayCommand(CancelInstall, () => CanCancel);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => CanPostInstall);
         LaunchSteamCommand = new RelayCommand(LaunchSteam, () => CanPostInstall);
 
@@ -131,10 +133,12 @@ public class MainViewModel : ObservableObject
 
     public bool CanInstall => !IsBusy && SelectedInstall != null && SelectedRepo != null;
     public bool CanPostInstall => !IsBusy && _installSucceeded && SelectedInstall != null;
+    public bool CanCancel => IsBusy && _installCancellation != null;
 
     public ICommand DetectCommand { get; }
     public ICommand BrowseCommand { get; }
     public ICommand InstallCommand { get; }
+    public ICommand CancelCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand LaunchSteamCommand { get; }
 
@@ -233,9 +237,13 @@ public class MainViewModel : ObservableObject
         var backup = CreateBackup;
         var dry = DryRun;
         string? extractFolder = null;
+        using var cancellation = new CancellationTokenSource();
+        _installCancellation = cancellation;
+        RaiseCanExecute();
 
         try
         {
+            var cancellationToken = cancellation.Token;
             var (valid, reason) = GameValidator.Validate(game.Path);
             AppendLog(reason);
             if (!valid)
@@ -251,6 +259,7 @@ public class MainViewModel : ObservableObject
             AppendLog($"Version {version} – {assetName}");
 
             extractFolder = Path.Combine(Path.GetTempPath(), "T7Patch_Extract_" + Guid.NewGuid().ToString("N"));
+            AppendLog($"Install target: {game.Path}");
 
             var dlProgress = new Progress<double>(p =>
             {
@@ -269,7 +278,7 @@ public class MainViewModel : ObservableObject
                 });
             });
 
-            await downloader.DownloadAndExtractAsync(url, extractFolder, dlProgress, status);
+            await downloader.DownloadAndExtractAsync(url, extractFolder, dlProgress, status, cancellationToken);
 
             var installer = new PatchInstaller();
             var plan = installer.Plan(extractFolder, game.Path);
@@ -277,7 +286,7 @@ public class MainViewModel : ObservableObject
 
             await Task.Run(() =>
             {
-                installer.Install(game, extractFolder, backup, dry, status);
+                installer.Install(game, extractFolder, backup, dry, status, cancellationToken);
             });
 
             if (!dry)
@@ -293,6 +302,12 @@ public class MainViewModel : ObservableObject
             StatusText = dry ? "Dry-run complete (no changes)." : "Installation finished successfully.";
             ProgressText = StatusText;
         }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Installation cancelled.";
+            ProgressText = StatusText;
+            AppendLog("Installation cancelled by user.");
+        }
         catch (Exception ex)
         {
             Logger.Error("Install failed", ex);
@@ -306,9 +321,15 @@ public class MainViewModel : ObservableObject
                 try { if (Directory.Exists(extractFolder)) Directory.Delete(extractFolder, true); }
                 catch { /* ignore */ }
             }
+            _installCancellation = null;
             IsBusy = false;
             RaiseCanExecute();
         }
+    }
+
+    private void CancelInstall()
+    {
+        _installCancellation?.Cancel();
     }
 
     private void OpenFolder()
@@ -349,9 +370,11 @@ public class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanInstall));
         OnPropertyChanged(nameof(CanPostInstall));
+        OnPropertyChanged(nameof(CanCancel));
         (DetectCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (BrowseCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (InstallCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (CancelCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (OpenFolderCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (LaunchSteamCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }

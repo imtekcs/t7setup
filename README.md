@@ -4,6 +4,9 @@ Cross-platform (Windows + Linux) installer for the community **T7 Patch** for *C
 
 **Version 1.2.0** — dual front-ends: **CLI** and **Avalonia GUI**, sharing one Core library.
 
+The active source tree is `src/`. Legacy duplicate snapshots are not part of the
+active build.
+
 ## Solution layout
 
 ```
@@ -58,11 +61,12 @@ The CLI also supports unattended and targeted runs:
 ```bash
 dotnet run --project src/T7PatchInstaller.Cli -- \
   --path "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty Black Ops III" \
-  --repo Scroptss/T7Patch --backup --yes
+  --repo Scroptss/T7Patch --backup --install --yes
 ```
 
 Available options include `--path`, `--repo`, `--backup`, `--no-backup`,
-`--yes`, `--dry-run`, `--skip-update-check`, and `--help`.
+`--install`, `--yes`, `--dry-run`, `--skip-update-check`, `--version`, and `--help`.
+`--yes` requires `--install` unless `--dry-run` is also specified.
 
 ### Run GUI
 
@@ -86,11 +90,19 @@ dotnet publish src/T7PatchInstaller.Gui -c Release -r win-x64 -o publish/gui-win
 dotnet publish src/T7PatchInstaller.Gui -c Release -r linux-x64 -o publish/gui-linux-x64
 ```
 
+### Package and sign Windows builds
+
+The optional Inno Setup script is in `packaging/T7PatchInstaller.iss`. Build the
+GUI into `publish/gui-win-x64`, then open the script with Inno Setup. Signing is
+opt-in; use `packaging/sign-windows.ps1` with a certificate installed in the
+current user's certificate store. Never commit certificates or private keys.
+
 ## GUI overview
 
 - **Detect** / **Browse** for the BO3 folder
 - Choose patch source and backup / dry-run options
 - **Install** with progress bar and live log
+- **Cancel** an active download or installation; partial changes are rolled back
 - After success: **Open Folder** or **Launch via Steam**
 
 ## Logs & config

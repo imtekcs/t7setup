@@ -24,7 +24,8 @@ public class PatchInstaller
         string extractedPatchFolder,
         bool createBackup,
         bool dryRun,
-        IProgress<string>? progress = null)
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
     {
         var plan = Plan(extractedPatchFolder, game.Path);
         var overwrites = plan.Where(p => p.WillOverwrite).ToList();
@@ -43,6 +44,8 @@ public class PatchInstaller
         }
 
         string? backupRoot = null;
+        var rollbackRoot = Path.Combine(Path.GetTempPath(), "T7Patch_Rollback_" + Guid.NewGuid().ToString("N"));
+        var completed = new List<PlannedFile>();
         if (createBackup && overwrites.Count > 0)
         {
             backupRoot = Path.Combine(game.Path, "T7Patch_Backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
@@ -50,33 +53,72 @@ public class PatchInstaller
             progress?.Report($"Backup folder: {backupRoot}");
         }
 
-        foreach (var file in plan)
+        try
         {
-            var destDir = Path.GetDirectoryName(file.DestPath)!;
-            Directory.CreateDirectory(destDir);
-
-            if (file.WillOverwrite && backupRoot != null)
+            foreach (var file in plan)
             {
-                var backupFile = Path.Combine(backupRoot, file.RelativePath);
-                Directory.CreateDirectory(Path.GetDirectoryName(backupFile)!);
-                File.Copy(file.DestPath, backupFile, overwrite: true);
-                progress?.Report($"Backed up: {file.RelativePath}");
-                Logger.Info($"Backup: {file.RelativePath}");
+                cancellationToken.ThrowIfCancellationRequested();
+                var destDir = Path.GetDirectoryName(file.DestPath)!;
+                Directory.CreateDirectory(destDir);
+
+                if (file.WillOverwrite)
+                {
+                    var rollbackFile = Path.Combine(rollbackRoot, file.RelativePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(rollbackFile)!);
+                    File.Copy(file.DestPath, rollbackFile, overwrite: true);
+
+                    if (backupRoot != null)
+                    {
+                        var backupFile = Path.Combine(backupRoot, file.RelativePath);
+                        Directory.CreateDirectory(Path.GetDirectoryName(backupFile)!);
+                        File.Copy(file.DestPath, backupFile, overwrite: true);
+                        progress?.Report($"Backed up: {file.RelativePath}");
+                        Logger.Info($"Backup: {file.RelativePath}");
+                    }
+                }
+
+                File.Copy(file.SourcePath, file.DestPath, overwrite: true);
+                completed.Add(file);
+                progress?.Report($"Installed: {file.RelativePath}");
+                Logger.Info($"Installed: {file.RelativePath}");
             }
 
-            File.Copy(file.SourcePath, file.DestPath, overwrite: true);
-            progress?.Report($"Installed: {file.RelativePath}");
-            Logger.Info($"Installed: {file.RelativePath}");
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                progress?.Report("Windows install complete. Run the T7 patch executable before launching the game.");
+            }
+            else
+            {
+                progress?.Report("Linux install complete.");
+                PrintLinuxLaunchHelp(progress);
+            }
         }
+        catch
+        {
+            progress?.Report("Installation failed. Restoring files changed so far...");
+            foreach (var file in completed.AsEnumerable().Reverse())
+            {
+                var rollbackFile = Path.Combine(rollbackRoot, file.RelativePath);
+                if (File.Exists(rollbackFile))
+                    File.Copy(rollbackFile, file.DestPath, overwrite: true);
+                else if (File.Exists(file.DestPath))
+                    File.Delete(file.DestPath);
+            }
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-        {
-            progress?.Report("Windows install complete. Run the T7 patch executable before launching the game.");
+            Logger.Warn("Installation rolled back after a failure.");
+            throw;
         }
-        else
+        finally
         {
-            progress?.Report("Linux install complete.");
-            PrintLinuxLaunchHelp(progress);
+            try
+            {
+                if (Directory.Exists(rollbackRoot))
+                    Directory.Delete(rollbackRoot, recursive: true);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not clean rollback data: {ex.Message}");
+            }
         }
     }
 

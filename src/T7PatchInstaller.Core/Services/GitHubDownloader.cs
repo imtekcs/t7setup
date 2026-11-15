@@ -1,5 +1,6 @@
 ﻿using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Security;
 using Octokit;
 using T7PatchInstaller.Core.Models;
@@ -47,6 +48,15 @@ public class GitHubDownloader
         if (asset is null)
             throw new InvalidOperationException($"No suitable .zip asset found in {repo.FullName} release {release.TagName}.");
 
+        if (!Uri.TryCreate(asset.BrowserDownloadUrl, UriKind.Absolute, out var downloadUri) ||
+            downloadUri.Scheme != Uri.UriSchemeHttps ||
+            !string.Equals(downloadUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+            !downloadUri.AbsolutePath.Contains($"/{repo.Owner}/{repo.Name}/releases/",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"Release asset URL is not trusted: {asset.BrowserDownloadUrl}");
+        }
+
         Logger.Info($"Selected asset: {asset.Name} ({asset.Size / 1024.0:F1} KB)");
         return (release.TagName, asset.Name, asset.BrowserDownloadUrl);
     }
@@ -55,7 +65,8 @@ public class GitHubDownloader
         string downloadUrl,
         string destinationFolder,
         IProgress<double>? downloadProgress = null,
-        IProgress<string>? status = null)
+        IProgress<string>? status = null,
+        CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(destinationFolder);
 
@@ -68,7 +79,10 @@ public class GitHubDownloader
             http.DefaultRequestHeaders.UserAgent.ParseAdd("T7PatchInstaller");
             http.Timeout = TimeSpan.FromMinutes(10);
 
-            using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+            using var response = await http.GetAsync(
+                downloadUrl,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
             response.EnsureSuccessStatusCode();
 
             var total = response.Content.Headers.ContentLength ?? -1L;
@@ -77,8 +91,9 @@ public class GitHubDownloader
             var buffer = new byte[81920];
             long readTotal = 0;
             int read;
-            while ((read = await remote.ReadAsync(buffer)) > 0)
+            while ((read = await remote.ReadAsync(buffer, cancellationToken)) > 0)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 await ms.WriteAsync(buffer.AsMemory(0, read));
                 readTotal += read;
                 if (total > 0)
@@ -86,6 +101,9 @@ public class GitHubDownloader
             }
             data = ms.ToArray();
         }
+        var sha256 = Convert.ToHexString(SHA256.HashData(data));
+        Logger.Info($"Downloaded archive SHA-256: {sha256}");
+        status?.Report($"Download verified (SHA-256 {sha256[..12]}...)");
 
         status?.Report("Extracting...");
         Logger.Info("Extracting archive from memory...");

@@ -6,6 +6,12 @@ using T7PatchInstaller.Core.Services;
 bool dryRun = args.Any(a => a is "--dry-run" or "-n");
 bool skipUpdateCheck = args.Any(a => a is "--skip-update-check");
 bool assumeYes = args.Any(a => a is "--yes" or "-y");
+bool installRequested = args.Any(a => a == "--install");
+if (args.Any(a => a == "--backup") && args.Any(a => a == "--no-backup"))
+{
+    Console.Error.WriteLine("--backup and --no-backup cannot be used together.");
+    return 2;
+}
 bool? backupOverride = args.Any(a => a == "--backup")
     ? true
     : args.Any(a => a == "--no-backup")
@@ -18,6 +24,16 @@ if (args.Any(a => a is "--help" or "-h"))
 {
     PrintUsage();
     return 0;
+}
+if (args.Any(a => a is "--version" or "-v"))
+{
+    Console.WriteLine(SelfUpdater.CurrentVersion);
+    return 0;
+}
+if (assumeYes && !dryRun && !installRequested)
+{
+    Console.Error.WriteLine("Unattended installation requires --install.");
+    return 2;
 }
 
 Logger.Initialize();
@@ -327,32 +343,37 @@ if (!dryRun)
     Console.WriteLine("  [2] Launch Black Ops 3 via Steam");
     Console.WriteLine("  [3] Open game folder, then launch via Steam");
     Console.WriteLine("  [4] Exit");
-    Console.Write("Choose: ");
-
-    var action = Console.ReadLine()?.Trim();
-    switch (action)
+    if (!assumeYes)
     {
-        case "1":
-            SteamHelper.OpenFolder(selected.Path);
-            break;
-        case "2":
-            if (!SteamHelper.IsSteamRunning())
-                Console.WriteLine("Warning: Steam does not appear to be running. Launch may fail.");
-            SteamHelper.LaunchBo3ViaSteam();
-            break;
-        case "3":
-            SteamHelper.OpenFolder(selected.Path);
-            if (!SteamHelper.IsSteamRunning())
-                Console.WriteLine("Warning: Steam does not appear to be running. Launch may fail.");
-            SteamHelper.LaunchBo3ViaSteam();
-            break;
+        Console.Write("Choose: ");
+        var action = Console.ReadLine()?.Trim();
+        switch (action)
+        {
+            case "1":
+                SteamHelper.OpenFolder(selected.Path);
+                break;
+            case "2":
+                if (!SteamHelper.IsSteamRunning())
+                    Console.WriteLine("Warning: Steam does not appear to be running. Launch may fail.");
+                SteamHelper.LaunchBo3ViaSteam();
+                break;
+            case "3":
+                SteamHelper.OpenFolder(selected.Path);
+                if (!SteamHelper.IsSteamRunning())
+                    Console.WriteLine("Warning: Steam does not appear to be running. Launch may fail.");
+                SteamHelper.LaunchBo3ViaSteam();
+                break;
+        }
     }
 }
 
 Console.WriteLine();
 Console.WriteLine($"Log file: {Logger.LogPath}");
-Console.WriteLine("Press any key to exit...");
-Console.ReadKey(true);
+if (!assumeYes)
+{
+    Console.WriteLine("Press any key to exit...");
+    Console.ReadKey(true);
+}
 return 0;
 
 static GameInstall? AskManualPath()
@@ -398,7 +419,9 @@ static void PrintUsage()
     Console.WriteLine("  --backup                 Create backups of overwritten files");
     Console.WriteLine("  --no-backup              Do not create backups");
     Console.WriteLine("  --yes, -y                Skip confirmation prompts");
+    Console.WriteLine("  --install                Required with --yes for a real installation");
     Console.WriteLine("  --dry-run, -n            Preview changes without modifying files");
     Console.WriteLine("  --skip-update-check      Skip the installer update check");
+    Console.WriteLine("  --version, -v            Show the installer version");
     Console.WriteLine("  --help, -h               Show this help");
 }
