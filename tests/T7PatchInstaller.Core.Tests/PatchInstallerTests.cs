@@ -95,6 +95,37 @@ public sealed class PatchInstallerTests
         }
     }
 
+    [Fact]
+    public void Uninstall_removes_files_recorded_by_install_manifest()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var source = Path.Combine(root, "source");
+            Directory.CreateDirectory(source);
+            File.WriteAllText(Path.Combine(source, "patch.txt"), "patched");
+            var game = new GameInstall
+            {
+                Path = root,
+                Type = InstallType.Native,
+                DisplayName = "Test"
+            };
+
+            var installer = new PatchInstaller();
+            installer.Install(game, source, createBackup: false, dryRun: false);
+            Assert.True(File.Exists(Path.Combine(root, "patch.txt")));
+
+            installer.Uninstall(game);
+
+            Assert.False(File.Exists(Path.Combine(root, "patch.txt")));
+            Assert.False(File.Exists(Path.Combine(root, "T7PatchInstaller.install.json")));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string CreateTempDirectory()
     {
         var path = Path.Combine(Path.GetTempPath(), "T7PatchInstaller.Tests", Guid.NewGuid().ToString("N"));

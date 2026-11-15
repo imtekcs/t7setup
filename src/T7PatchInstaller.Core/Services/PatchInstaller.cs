@@ -1,11 +1,15 @@
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using T7PatchInstaller.Core.Models;
 
 namespace T7PatchInstaller.Core.Services;
 
 public class PatchInstaller
 {
+    private const string ManifestFileName = "T7PatchInstaller.install.json";
+
     public record PlannedFile(string RelativePath, string SourcePath, string DestPath, bool WillOverwrite);
+    private sealed record InstallManifest(string BackupFolder, IReadOnlyList<string> Files);
 
     public List<PlannedFile> Plan(string extractedPatchFolder, string gamePath)
     {
@@ -92,6 +96,13 @@ public class PatchInstaller
                 progress?.Report("Linux install complete.");
                 PrintLinuxLaunchHelp(progress);
             }
+
+            var manifest = new InstallManifest(
+                backupRoot ?? string.Empty,
+                plan.Select(file => file.RelativePath).ToArray());
+            File.WriteAllText(
+                Path.Combine(game.Path, ManifestFileName),
+                JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
         {
@@ -120,6 +131,78 @@ public class PatchInstaller
                 Logger.Warn($"Could not clean rollback data: {ex.Message}");
             }
         }
+    }
+
+    public bool RestoreLatestBackup(string gamePath, IProgress<string>? progress = null)
+        {
+            var manifest = LoadManifest(gamePath);
+            if (manifest is null || string.IsNullOrWhiteSpace(manifest.BackupFolder) ||
+                !Directory.Exists(manifest.BackupFolder))
+                return false;
+
+            foreach (var relativePath in manifest.Files)
+            {
+                var backupPath = Path.Combine(manifest.BackupFolder, relativePath);
+                var destinationPath = Path.Combine(gamePath, relativePath);
+                if (!File.Exists(backupPath))
+                    continue;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+                File.Copy(backupPath, destinationPath, overwrite: true);
+                progress?.Report($"Restored: {relativePath}");
+            }
+
+            progress?.Report($"Restored backup: {manifest.BackupFolder}");
+            return true;
+        }
+
+    public int Uninstall(GameInstall game, IProgress<string>? progress = null)
+        {
+            var manifest = LoadManifest(game.Path);
+            if (manifest is null)
+                return 0;
+
+            var restored = RestoreLatestBackup(game.Path, progress);
+            var removed = 0;
+            foreach (var relativePath in manifest.Files)
+            {
+                var backupPath = string.IsNullOrWhiteSpace(manifest.BackupFolder)
+                    ? null
+                    : Path.Combine(manifest.BackupFolder, relativePath);
+                if (restored && backupPath is not null && File.Exists(backupPath))
+                    continue;
+
+                var destinationPath = Path.Combine(game.Path, relativePath);
+                if (!File.Exists(destinationPath))
+                    continue;
+
+                File.Delete(destinationPath);
+                removed++;
+                progress?.Report($"Removed: {relativePath}");
+            }
+
+            File.Delete(Path.Combine(game.Path, ManifestFileName));
+            progress?.Report(restored
+                ? "Uninstall complete; original files were restored."
+                : $"Uninstall complete; removed {removed} installed file(s).");
+            return manifest.Files.Count;
+        }
+
+    private static InstallManifest? LoadManifest(string gamePath)
+        {
+            var path = Path.Combine(gamePath, ManifestFileName);
+            if (!File.Exists(path))
+                return null;
+
+            try
+            {
+                return JsonSerializer.Deserialize<InstallManifest>(File.ReadAllText(path));
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not read install manifest: {ex.Message}");
+                return null;
+            }
     }
 
     public static void PrintLinuxLaunchHelp(IProgress<string>? progress = null)

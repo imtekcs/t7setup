@@ -28,13 +28,16 @@ T7PatchInstaller/
 - Validates the game folder; detects existing T7 files
 - Overwrite preview / confirmation
 - Optional timestamped backups
+- Install manifest with uninstall and backup restoration
 - Download progress
+- Retry/resume support for interrupted downloads
 - Dry-run mode
 - Remembers last used path + preferred repo
 - Log file for troubleshooting
 - Automatic temp cleanup
 - Linux launch-options helper
 - Steam running check, open folder, launch via Steam
+- Diagnostics export with redacted paths
 - **Never replaces `BlackOps3.exe`**
 
 ## Requirements
@@ -103,6 +106,8 @@ current user's certificate store. Never commit certificates or private keys.
 - Choose patch source and backup / dry-run options
 - **Install** with progress bar and live log
 - **Cancel** an active download or installation; partial changes are rolled back
+- **Restore Backup** or **Uninstall Patch** after an installation
+- Export redacted diagnostics for support requests
 - After success: **Open Folder** or **Launch via Steam**
 
 ## Logs & config

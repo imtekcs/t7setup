@@ -8,52 +8,48 @@ namespace T7PatchInstaller.Core.Services;
 /// </summary>
 public static class SelfUpdater
 {
-    // Change these when you publish the installer under your own account
-    private const string Owner = "YOUR_GITHUB_USER";
-    private const string Repo = "T7PatchInstaller";
-    public const string CurrentVersion = "1.2.0";
+    private const string Owner = "imtekcs";
+    private const string Repo = "COD-BO3-T7-PATCH-INSTALLER";
+    public static string CurrentVersion =>
+        typeof(SelfUpdater).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
 
-    public static async Task CheckForUpdateAsync()
+    public sealed record UpdateInfo(string CurrentVersion, string LatestVersion, string ReleaseUrl)
     {
-        if (Owner.StartsWith("YOUR_"))
-        {
-            Logger.Info("Self-update check skipped (repository not configured yet).");
-            return;
-        }
+        public bool IsAvailable => Version.TryParse(LatestVersion, out var latest) &&
+                                   Version.TryParse(CurrentVersion, out var current) &&
+                                   latest > current;
+    }
 
+    public static async Task<UpdateInfo?> GetLatestAsync(CancellationToken cancellationToken = default)
+    {
         try
         {
             var client = new GitHubClient(new ProductHeaderValue("T7PatchInstaller"));
             var release = await client.Repository.Release.GetLatest(Owner, Repo);
             var latest = release.TagName.TrimStart('v', 'V');
-
-            if (IsNewer(latest, CurrentVersion))
-            {
-                Logger.Info($"A newer version of the installer is available: {release.TagName}");
-                Logger.Info($"Download: {release.HtmlUrl}");
-            }
-            else
-            {
-                Logger.Info($"Installer is up to date (v{CurrentVersion}).");
-            }
+            return new UpdateInfo(CurrentVersion, latest, release.HtmlUrl);
         }
         catch (Exception ex)
         {
             Logger.Warn($"Could not check for installer updates: {ex.Message}");
+            return null;
         }
     }
 
-    private static bool IsNewer(string latest, string current)
+    public static async Task CheckForUpdateAsync()
     {
-        try
+        var update = await GetLatestAsync();
+        if (update is null)
+            return;
+
+        if (update.IsAvailable)
         {
-            var l = Version.Parse(latest);
-            var c = Version.Parse(current);
-            return l > c;
+            Logger.Info($"A newer version of the installer is available: v{update.LatestVersion}");
+            Logger.Info($"Download: {update.ReleaseUrl}");
         }
-        catch
+        else
         {
-            return !string.Equals(latest, current, StringComparison.OrdinalIgnoreCase);
+            Logger.Info($"Installer is up to date (v{update.CurrentVersion}).");
         }
     }
 }

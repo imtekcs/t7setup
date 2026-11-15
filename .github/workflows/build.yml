@@ -29,20 +29,37 @@ jobs:
       - name: Restore
         run: dotnet restore T7PatchInstaller.sln
 
+      - name: Set release version (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=1.2.0" >> "$GITHUB_ENV"
+          fi
+
+      - name: Set release version (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "1.2.0" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
       - name: Build
-        run: dotnet build T7PatchInstaller.sln --configuration Release --no-restore
+        run: dotnet build T7PatchInstaller.sln --configuration Release --no-restore -p:Version=${{ env.VERSION }}
 
       - name: Publish CLI
-        run: dotnet publish src/T7PatchInstaller.Cli/T7PatchInstaller.Cli.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true --output artifacts/cli-${{ matrix.rid }}
+        run: dotnet publish src/T7PatchInstaller.Cli/T7PatchInstaller.Cli.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:Version=${{ env.VERSION }} --output artifacts/cli-${{ matrix.rid }}
 
       - name: Publish GUI
-        run: dotnet publish src/T7PatchInstaller.Gui/T7PatchInstaller.Gui.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true --output artifacts/gui-${{ matrix.rid }}
+        run: dotnet publish src/T7PatchInstaller.Gui/T7PatchInstaller.Gui.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:Version=${{ env.VERSION }} --output artifacts/gui-${{ matrix.rid }}
 
       - name: Create release archive (Linux)
         if: runner.os == 'Linux'
         run: |
           mkdir -p release
           tar -czf release/T7PatchInstaller-${{ matrix.rid }}.tar.gz -C artifacts .
+          sha256sum release/T7PatchInstaller-${{ matrix.rid }}.tar.gz > release/T7PatchInstaller-${{ matrix.rid }}.sha256
 
       - name: Create release archive (Windows)
         if: runner.os == 'Windows'
@@ -50,6 +67,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
           Compress-Archive -Path artifacts\* -DestinationPath release\T7PatchInstaller-${{ matrix.rid }}.zip
+          (Get-FileHash release\T7PatchInstaller-${{ matrix.rid }}.zip -Algorithm SHA256).Hash.ToLower() + "  T7PatchInstaller-${{ matrix.rid }}.zip" | Set-Content release\T7PatchInstaller-${{ matrix.rid }}.sha256
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

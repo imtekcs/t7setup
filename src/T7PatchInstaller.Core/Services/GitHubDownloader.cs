@@ -13,7 +13,7 @@ public class GitHubDownloader
 
     public GitHubDownloader()
     {
-        _client = new GitHubClient(new ProductHeaderValue("T7PatchInstaller"));
+        _client = new GitHubClient(new Octokit.ProductHeaderValue("T7PatchInstaller"));
     }
 
     public async Task<(string Version, string AssetName, string DownloadUrl)> GetLatestReleaseAsync(PatchRepo repo)
@@ -78,28 +78,7 @@ public class GitHubDownloader
         {
             http.DefaultRequestHeaders.UserAgent.ParseAdd("T7PatchInstaller");
             http.Timeout = TimeSpan.FromMinutes(10);
-
-            using var response = await http.GetAsync(
-                downloadUrl,
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken);
-            response.EnsureSuccessStatusCode();
-
-            var total = response.Content.Headers.ContentLength ?? -1L;
-            await using var remote = await response.Content.ReadAsStreamAsync();
-            using var ms = new MemoryStream();
-            var buffer = new byte[81920];
-            long readTotal = 0;
-            int read;
-            while ((read = await remote.ReadAsync(buffer, cancellationToken)) > 0)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                await ms.WriteAsync(buffer.AsMemory(0, read));
-                readTotal += read;
-                if (total > 0)
-                    downloadProgress?.Report(readTotal * 100.0 / total);
-            }
-            data = ms.ToArray();
+            data = await DownloadWithResumeAsync(http, downloadUrl, downloadProgress, cancellationToken);
         }
         var sha256 = Convert.ToHexString(SHA256.HashData(data));
         Logger.Info($"Downloaded archive SHA-256: {sha256}");
@@ -146,6 +125,93 @@ public class GitHubDownloader
         Logger.Info($"Extracted to: {destinationFolder}");
         downloadProgress?.Report(100);
         return destinationFolder;
+    }
+
+    private static async Task<byte[]> DownloadWithResumeAsync(
+        HttpClient http,
+        string url,
+        IProgress<double>? progress,
+        CancellationToken cancellationToken)
+    {
+        var tempPath = Path.Combine(Path.GetTempPath(), "T7Patch_Download_" + Guid.NewGuid().ToString("N") + ".part");
+        long downloaded = 0;
+        const int maxAttempts = 3;
+        try
+        {
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                    if (downloaded > 0)
+                        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(downloaded, null);
+
+                    using var response = await http.SendAsync(
+                        request,
+                        HttpCompletionOption.ResponseHeadersRead,
+                        cancellationToken);
+                    var retryable = (int)response.StatusCode == 408 ||
+                                    (int)response.StatusCode == 429 ||
+                                    (int)response.StatusCode >= 500;
+                    if (!response.IsSuccessStatusCode && (!retryable || attempt == maxAttempts))
+                        response.EnsureSuccessStatusCode();
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(attempt), cancellationToken);
+                        continue;
+                    }
+
+                    if (downloaded > 0 && response.StatusCode != System.Net.HttpStatusCode.PartialContent)
+                    {
+                        downloaded = 0;
+                        if (File.Exists(tempPath))
+                            File.Delete(tempPath);
+                    }
+
+                    var total = response.Content.Headers.ContentRange?.Length
+                               ?? ((response.Content.Headers.ContentLength ?? -1L) + downloaded);
+                    await using var remote = await response.Content.ReadAsStreamAsync(cancellationToken);
+                    await using var local = new FileStream(
+                        tempPath,
+                        downloaded == 0 ? System.IO.FileMode.Create : System.IO.FileMode.Append,
+                        FileAccess.Write,
+                        FileShare.None);
+                    var buffer = new byte[81920];
+                    int read;
+                    while ((read = await remote.ReadAsync(buffer, cancellationToken)) > 0)
+                    {
+                        await local.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                        downloaded += read;
+                        if (total > 0)
+                            progress?.Report(downloaded * 100.0 / total);
+                    }
+
+                    return await File.ReadAllBytesAsync(tempPath, cancellationToken);
+                }
+                catch (HttpRequestException) when (attempt < maxAttempts)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(attempt), cancellationToken);
+                }
+                catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested && attempt < maxAttempts)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(attempt), cancellationToken);
+                }
+            }
+
+            throw new HttpRequestException("The download failed after multiple attempts.");
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Could not clean partial download: {ex.Message}");
+            }
+        }
     }
 
     internal static string GetSafeDestinationPath(string destinationRoot, string relativePath, string entryName)

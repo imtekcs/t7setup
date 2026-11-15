@@ -7,6 +7,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using T7PatchInstaller.Core.Models;
 using T7PatchInstaller.Core.Services;
+using T7PatchInstaller.Gui.Resources;
 
 namespace T7PatchInstaller.Gui.ViewModels;
 
@@ -18,7 +19,7 @@ public class MainViewModel : ObservableObject
 
     private GameInstall? _selectedInstall;
     private PatchRepo? _selectedRepo;
-    private string _statusText = "Ready.";
+    private string _statusText = UiText.Get("Ready");
     private string _pathStatus = "";
     private string _progressText = "";
     private double _progress;
@@ -45,6 +46,9 @@ public class MainViewModel : ObservableObject
         BrowseCommand = new RelayCommand(async () => await BrowseAsync(), () => !IsBusy);
         InstallCommand = new RelayCommand(async () => await InstallAsync(), () => CanInstall);
         CancelCommand = new RelayCommand(CancelInstall, () => CanCancel);
+        UninstallCommand = new RelayCommand(async () => await UninstallAsync(), () => CanManageInstall);
+        RestoreCommand = new RelayCommand(async () => await RestoreAsync(), () => CanManageInstall);
+        ExportDiagnosticsCommand = new RelayCommand(ExportDiagnostics, () => !IsBusy);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => CanPostInstall);
         LaunchSteamCommand = new RelayCommand(LaunchSteam, () => CanPostInstall);
 
@@ -55,6 +59,7 @@ public class MainViewModel : ObservableObject
 
         // Auto-detect on startup
         _ = DetectAsync();
+        _ = CheckForUpdatesAsync();
     }
 
     public ObservableCollection<GameInstall> Installs { get; }
@@ -134,18 +139,22 @@ public class MainViewModel : ObservableObject
     public bool CanInstall => !IsBusy && SelectedInstall != null && SelectedRepo != null;
     public bool CanPostInstall => !IsBusy && _installSucceeded && SelectedInstall != null;
     public bool CanCancel => IsBusy && _installCancellation != null;
+    public bool CanManageInstall => !IsBusy && SelectedInstall != null;
 
     public ICommand DetectCommand { get; }
     public ICommand BrowseCommand { get; }
     public ICommand InstallCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand UninstallCommand { get; }
+    public ICommand RestoreCommand { get; }
+    public ICommand ExportDiagnosticsCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand LaunchSteamCommand { get; }
 
     private async Task DetectAsync()
     {
         IsBusy = true;
-        StatusText = "Searching for Black Ops 3...";
+        StatusText = UiText.Get("Searching");
         Installs.Clear();
 
         await Task.Run(() =>
@@ -193,6 +202,19 @@ public class MainViewModel : ObservableObject
         });
 
         IsBusy = false;
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        var update = await SelfUpdater.GetLatestAsync();
+        if (update?.IsAvailable == true)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                AppendLog($"Update available: v{update.LatestVersion} ({update.ReleaseUrl})");
+                StatusText = $"Update available: v{update.LatestVersion}";
+            });
+        }
     }
 
     private async Task BrowseAsync()
@@ -304,7 +326,7 @@ public class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Installation cancelled.";
+            StatusText = UiText.Get("Cancelled");
             ProgressText = StatusText;
             AppendLog("Installation cancelled by user.");
         }
@@ -330,6 +352,72 @@ public class MainViewModel : ObservableObject
     private void CancelInstall()
     {
         _installCancellation?.Cancel();
+    }
+
+    private async Task UninstallAsync()
+    {
+        if (SelectedInstall is null) return;
+        IsBusy = true;
+        try
+        {
+            var game = SelectedInstall;
+            var result = await Task.Run(() => new PatchInstaller().Uninstall(
+                game,
+                new Progress<string>(AppendLog)));
+            StatusText = result == 0 ? "No installer manifest found." : "Patch files removed or restored.";
+            _installSucceeded = false;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Uninstall failed", ex);
+            StatusText = "Uninstall failed. See log.";
+        }
+        finally
+        {
+            IsBusy = false;
+            RaiseCanExecute();
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (SelectedInstall is null) return;
+        IsBusy = true;
+        try
+        {
+            var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
+                SelectedInstall.Path,
+                new Progress<string>(AppendLog)));
+            StatusText = restored ? "Backup restored." : "No backup found.";
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Restore failed", ex);
+            StatusText = "Restore failed. See log.";
+        }
+        finally
+        {
+            IsBusy = false;
+            RaiseCanExecute();
+        }
+    }
+
+    private void ExportDiagnostics()
+    {
+        if (SelectedInstall is null && _window is null) return;
+        try
+        {
+            var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            var file = Path.Combine(folder, $"T7PatchInstaller-diagnostics-{DateTime.Now:yyyyMMdd_HHmmss}.txt");
+            DiagnosticsExporter.Export(file, SelectedInstall?.Path);
+            AppendLog($"Diagnostics: {file}");
+            StatusText = UiText.Get("DiagnosticsExported");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Diagnostics export failed", ex);
+            StatusText = "Diagnostics export failed. See log.";
+        }
     }
 
     private void OpenFolder()
@@ -371,10 +459,14 @@ public class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CanInstall));
         OnPropertyChanged(nameof(CanPostInstall));
         OnPropertyChanged(nameof(CanCancel));
+        OnPropertyChanged(nameof(CanManageInstall));
         (DetectCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (BrowseCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (InstallCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (CancelCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (UninstallCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (RestoreCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (ExportDiagnosticsCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (OpenFolderCommand as RelayCommand)?.RaiseCanExecuteChanged();
         (LaunchSteamCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
