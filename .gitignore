@@ -1,0 +1,14 @@
+# Build outputs
+**/bin/
+**/obj/
+publish/
+
+# IDE and local tooling
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local application data and logs
+*.log
+T7Patch_Backup_*/
