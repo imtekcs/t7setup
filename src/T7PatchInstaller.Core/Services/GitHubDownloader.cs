@@ -216,10 +216,23 @@ public class GitHubDownloader
         }
     }
 
-    internal static string GetSafeDestinationPath(string destinationRoot, string relativePath, string entryName)
+    internal static string GetSafeDestinationPath(
+    string destinationRoot,
+    string relativePath,
+    string entryName)
     {
-        var destPath = Path.GetFullPath(Path.Combine(destinationRoot, relativePath));
-        if (!destPath.StartsWith(destinationRoot, StringComparison.OrdinalIgnoreCase))
+        destinationRoot = Path.GetFullPath(destinationRoot)
+            .TrimEnd(Path.DirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+
+        var normalizedPath = relativePath
+            .Replace('/', Path.DirectorySeparatorChar)
+            .Replace('\\', Path.DirectorySeparatorChar);
+
+        var destPath = Path.GetFullPath(
+            Path.Combine(destinationRoot, normalizedPath));
+
+        if (!destPath.StartsWith(destinationRoot, StringComparison.Ordinal))
         {
             throw new InvalidDataException(
                 $"Archive entry '{entryName}' would extract outside the destination folder.");
