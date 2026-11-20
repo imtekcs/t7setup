@@ -219,9 +219,9 @@ public class GitHubDownloader
     }
 
     internal static string GetSafeDestinationPath(
-    string destinationRoot,
-    string relativePath,
-    string entryName)
+        string destinationRoot,
+        string relativePath,
+        string entryName)
     {
         destinationRoot = Path.GetFullPath(destinationRoot)
             .TrimEnd(Path.DirectorySeparatorChar)
@@ -234,7 +234,11 @@ public class GitHubDownloader
         var destPath = Path.GetFullPath(
             Path.Combine(destinationRoot, normalizedPath));
 
-        if (!destPath.StartsWith(destinationRoot, StringComparison.Ordinal))
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!destPath.StartsWith(destinationRoot, comparison))
         {
             throw new InvalidDataException(
                 $"Archive entry '{entryName}' would extract outside the destination folder.");
