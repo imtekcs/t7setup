@@ -26,8 +26,13 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Show selected SDK
+        run: dotnet --info
+
       - name: Restore
-        run: dotnet restore T7PatchInstaller.sln
+        run: |
+          dotnet restore T7PatchInstaller.sln
+          dotnet restore tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj
 
       - name: Set release version (Linux)
         if: runner.os == 'Linux'
@@ -47,6 +52,9 @@ jobs:
 
       - name: Build
         run: dotnet build T7PatchInstaller.sln --configuration Release --no-restore -p:Version=${{ env.VERSION }}
+
+      - name: Test Core
+        run: dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj --configuration Release --no-restore
 
       - name: Publish CLI
         run: dotnet publish src/T7PatchInstaller.Cli/T7PatchInstaller.Cli.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:Version=${{ env.VERSION }} --output artifacts/cli-${{ matrix.rid }}
