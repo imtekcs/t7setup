@@ -121,6 +121,8 @@ public class GitHubDownloader
         }
 
         UnwrapSingleRootFolder(destinationFolder);
+        if (OperatingSystem.IsLinux())
+            UnwrapLinuxPayloadFolder(destinationFolder);
 
         Logger.Info($"Extracted to: {destinationFolder}");
         downloadProgress?.Report(100);
@@ -243,6 +245,27 @@ public class GitHubDownloader
         }
 
         return destPath;
+    }
+
+    internal static void UnwrapLinuxPayloadFolder(string destinationFolder)
+    {
+        var entries = Directory.GetFileSystemEntries(destinationFolder);
+        if (entries.Length != 1 || !Directory.Exists(entries[0]) ||
+            !string.Equals(Path.GetFileName(entries[0]), "linux", StringComparison.Ordinal))
+            return;
+
+        // Recognize the T7 Linux payload, not arbitrary nested directories.
+        string[] requiredFiles =
+        [
+            "dsound.dll",
+            "t7patch.conf",
+            "t7patch.dll",
+            "t7patchloader.dll"
+        ];
+        if (!requiredFiles.All(name => File.Exists(Path.Combine(entries[0], name))))
+            return;
+
+        UnwrapSingleRootFolder(destinationFolder);
     }
 
     private static void UnwrapSingleRootFolder(string destinationFolder)
