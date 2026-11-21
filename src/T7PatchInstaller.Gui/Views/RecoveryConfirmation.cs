@@ -12,6 +12,7 @@ internal static class RecoveryConfirmation
         Window owner, string title, string gamePath,
         string explanation, string actionLabel)
     {
+        var approved = false;
         var cancel = new Button { Content = "Cancel", MinWidth = 90 };
         var proceed = new Button { Content = actionLabel, MinWidth = 90 };
 
@@ -58,7 +59,11 @@ internal static class RecoveryConfirmation
             Content = new ScrollViewer { Content = content }
         };
         cancel.Click += (_, _) => dialog.Close(false);
-        proceed.Click += (_, _) => dialog.Close(true);
+        proceed.Click += (_, _) =>
+        {
+            approved = true;
+            dialog.Close(true);
+        };
         dialog.Opened += (_, _) => cancel.Focus();
         dialog.KeyDown += (_, e) =>
         {
@@ -69,6 +74,7 @@ internal static class RecoveryConfirmation
             }
         };
 
-        return await dialog.ShowDialog<bool>(owner);
+        await dialog.ShowDialog<bool>(owner);
+        return approved;
     }
 }
