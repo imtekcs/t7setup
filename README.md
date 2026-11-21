@@ -1,121 +1,62 @@
 # T7 Patch Installer
 
-Cross-platform (Windows + Linux) installer for the community **T7 Patch** for *Call of Duty: Black Ops III*.
+Windows/Linux T7Patch installation utility with CLI and Avalonia GUI sharing one Core library. Existing version label: 1.2.0; this documentation change does not publish a release.
 
-**Version 1.2.0** — dual front-ends: **CLI** and **Avalonia GUI**, sharing one Core library.
+## Purpose and boundaries
 
-The active source tree is `src/`. Legacy duplicate snapshots are not part of the
-active build.
+Help players who are uncomfortable managing patch files understand and complete a safe BO3 patch-installation workflow. The intended use case includes All Around Enhancement (AAE), AAE Lite and Steam Workshop Zombies content. Actual compatibility with a specific game build, patch, mod and map must be established by tests; it is not guaranteed here.
 
-## Solution layout
+Installing T7Patch is not the same as rolling back the official game build or installing another client. No community T8 patch is part of this project. Do not describe this utility as a proven AAE fix or game rollback tool.
 
-```
-T7PatchInstaller/
-├── T7PatchInstaller.sln
-├── README.md
-└── src/
-    ├── T7PatchInstaller.Core/     # Shared models + services
-    ├── T7PatchInstaller.Cli/      # Console front-end
-    └── T7PatchInstaller.Gui/      # Avalonia GUI front-end
-```
+## Documentation
 
-## Features
+- [Roadmap and completed foundations](docs/ROADMAP.md)
+- [Compatibility and test matrix](docs/COMPATIBILITY.md)
+- [Validation evidence](docs/VALIDATION.md)
+- [Portable builds and releases](docs/PORTABLE-RELEASES.md)
+- [Cleanup audit](docs/CLEANUP-AUDIT.md)
 
-- Detects OS (Windows / Linux)
-- Finds Black Ops 3 via Steam (registry + libraryfolders.vdf) and Epic
-- Multiple patch sources (Scroptss maintained fork + original)
-- Downloads the correct package from the latest GitHub release
-- Validates the game folder; detects existing T7 files
-- Overwrite preview / confirmation
-- Optional timestamped backups
-- Install manifest with uninstall and backup restoration
-- Download progress
-- Retry/resume support for interrupted downloads
-- Dry-run mode
-- Remembers last used path + preferred repo
-- Log file for troubleshooting
-- Automatic temp cleanup
-- Linux launch-options helper
-- Steam running check, open folder, launch via Steam
-- Diagnostics export with redacted paths
-- **Never replaces `BlackOps3.exe`**
+## Existing functionality
 
-## Requirements
+The existing application provides game discovery (Steam and Epic paths), manual destination selection, multiple patch sources, latest-release download selection, previews/dry runs, optional backups, an installation manifest, Restore/Uninstall, progress/logs, remembered preferences, retry/resume downloads, temporary cleanup and redacted diagnostic export. GUI helpers include Steam status/launch, open-folder and Linux launch guidance. These are existing capability descriptions, not proof of every platform or failure case.
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+The compatibility-focused guided default, controlled version selection, streamlined GUI and improved operation summaries are planned work, not implemented by this PR. A latest release is not automatically validated for AAE.
 
-## Build
+## Source layout
+
+- src/T7PatchInstaller.Core/: shared operations and models.
+- src/T7PatchInstaller.Cli/: console interface.
+- src/T7PatchInstaller.Gui/: shared Avalonia interface.
+- tests/: automated tests; packaging/: optional packaging/signing tools.
+
+## Building versus running
+
+Build from source with a stable .NET 10 SDK compatible with global.json (10.0.100 baseline and latestFeature roll-forward). Published self-contained binaries do not require separately installed .NET; Linux native libraries and GUI desktop requirements still apply. Clean-machine validation remains necessary.
 
 ```bash
-cd T7PatchInstaller
-dotnet restore
-dotnet build -c Release
-```
-
-### Run CLI
-
-```bash
-dotnet run --project src/T7PatchInstaller.Cli
-dotnet run --project src/T7PatchInstaller.Cli -- --dry-run
-```
-
-The CLI also supports unattended and targeted runs:
-
-```bash
-dotnet run --project src/T7PatchInstaller.Cli -- \
-  --path "C:\Program Files (x86)\Steam\steamapps\common\Call of Duty Black Ops III" \
-  --repo Scroptss/T7Patch --backup --install --yes
-```
-
-Available options include `--path`, `--repo`, `--backup`, `--no-backup`,
-`--install`, `--yes`, `--dry-run`, `--skip-update-check`, `--version`, and `--help`.
-`--yes` requires `--install` unless `--dry-run` is also specified.
-
-### Run GUI
-
-```bash
+dotnet restore T7PatchInstaller.sln
+dotnet build T7PatchInstaller.sln -c Release
+dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -c Release
+dotnet run --project src/T7PatchInstaller.Cli -- --help
 dotnet run --project src/T7PatchInstaller.Gui
 ```
 
-### Publish single-file
+CLI options include --path, --repo, --backup, --no-backup, --install, --yes, --dry-run, --skip-update-check, --version and --help. --yes requires --install unless --dry-run is specified. Example preview:
 
 ```bash
-# CLI – Windows
-dotnet publish src/T7PatchInstaller.Cli -c Release -r win-x64 -o publish/cli-win-x64
-
-# CLI – Linux
-dotnet publish src/T7PatchInstaller.Cli -c Release -r linux-x64 -o publish/cli-linux-x64
-
-# GUI – Windows
-dotnet publish src/T7PatchInstaller.Gui -c Release -r win-x64 -o publish/gui-win-x64
-
-# GUI – Linux
-dotnet publish src/T7PatchInstaller.Gui -c Release -r linux-x64 -o publish/gui-linux-x64
+dotnet run --project src/T7PatchInstaller.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
 ```
 
-### Package and sign Windows builds
+## Safe workflow
 
-The optional Inno Setup script is in `packaging/T7PatchInstaller.iss`. Build the
-GUI into `publish/gui-win-x64`, then open the script with Inno Setup. Signing is
-opt-in; use `packaging/sign-windows.ps1` with a certificate installed in the
-current user's certificate store. Never commit certificates or private keys.
+Find or browse to BO3, confirm the full destination, understand the selected source/release, preview changes, enable an appropriate backup, then explicitly approve installation. See the compatibility document before making AAE assumptions. Never deliberately fault-test a live game or disable security software as a standard workaround.
 
-## GUI overview
+Restore and Uninstall are distinct: the reported Scroptss sandbox Restore returned original configuration while retaining DLLs/manifest; subsequent Uninstall removed installed DLLs/manifest and preserved the original configuration. Other combinations require testing. Scoped rollback work is merged, but manifest trust, ownership, protected-file enforcement, concurrent operations and crash recovery remain separate review findings. Successful file installation is not proof that a mod works in the game.
 
-- **Detect** / **Browse** for the BO3 folder
-- Choose patch source and backup / dry-run options
-- **Install** with progress bar and live log
-- **Cancel** an active download or installation; partial changes are rolled back
-- **Restore Backup** or **Uninstall Patch** after an installation
-- Export redacted diagnostics for support requests
-- After success: **Open Folder** or **Launch via Steam**
+## Logs and configuration
 
-## Logs & config
+Defaults: %LocalAppData%/T7PatchInstaller/ on Windows and ~/.local/share/T7PatchInstaller/ on Linux. Portable does not mean zero writes. Review diagnostic exports before sharing; do not include secrets, private configuration or backup contents.
 
-- `%LocalAppData%/T7PatchInstaller/` (Windows)
-- `~/.local/share/T7PatchInstaller/` (Linux)
+## Attribution
 
-## License
-
-Installer provided as-is for community convenience.  
-T7 Patch belongs to its respective authors (shiversoftdev / Scroptss).
+T7Patch belongs to its respective authors, shiversoftdev and Scroptss. Existing as-is attribution is not a substitute for a formal license; license and third-party-notice review remains a release task.

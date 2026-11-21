@@ -1,94 +1,67 @@
-# Project roadmap
+# Focused roadmap
 
-Planning baseline: 2026-11-21. Proposals below are not implemented-feature claims. See [validation evidence](VALIDATION.md), [cleanup audit](CLEANUP-AUDIT.md), and [portable releases](PORTABLE-RELEASES.md).
+Updated 2026-11-21. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
 
-## Status and completion rules
+See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md), [portable releases](PORTABLE-RELEASES.md) and [cleanup](CLEANUP-AUDIT.md).
 
-Distinguish proposed, implemented, merged, CI-validated, manually tested, and released. Each completed implementation item must link its PR/commit and appropriate acceptance evidence. Keep detailed history in validation records and linked PRs rather than copying the commit log. Preserve self-contained portable Windows x64/x86 and Linux x64 CLI/GUI builds, shared Core rules and shared Avalonia UI. Major changes require cross-platform parity and published-artifact validation, not compilation alone.
+## Completed foundations
 
-## Foundations and history reconciliation
+GitHub merge metadata was reviewed; historical test claims below are attributed PR records, not fresh execution.
 
-The current README describes shared Core, CLI, Avalonia GUI, multiple sources, preview, backups, Restore/Uninstall and redacted diagnostics. These descriptions are not independent acceptance tests.
+- [x] [PR #12](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/12) merged: scoped rollback safety, retained recovery data and five regression cases. PR records successful run 44787177028 and earlier owner-reported Windows/.NET 8 build with 14 tests.
+- [x] [PR #16](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/16) merged into migration branch: Linux payload-root normalization and four regression tests. PR records both-source previews and 18 tests.
+- [x] [PR #13](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/13) merged into main: .NET 10, portable CLI/GUI, Windows x64/x86 and Linux x64 CI. PR records successful run 44789707532; release skipped.
+- [x] User-reported Scroptss synthetic install/backup/Restore/Uninstall recorded in VALIDATION.md.
 
-- [ ] Verify rollback-safety milestones and remaining separate safety findings against [PR #12](../../pull/12).
-- [ ] Verify .NET 10 migration, publishing and CI milestones against [PR #13](../../pull/13), project files and workflows.
-- [ ] Verify Linux payload-root milestone against [PR #16](../../pull/16).
-- [ ] Reconcile earlier issues, commits and test runs; link duplicates instead of creating replacement issues.
-- [ ] Correct README's .NET 8 SDK requirement after checking global.json, target frameworks and portable release documentation; distinguish build prerequisites from end-user prerequisites.
+Completed foundations do not close separate safety or game-compatibility gaps.
 
-## P0: safety and release validation
+## 1. Establish the correct workflow
 
-- [ ] Review manifest path confinement, including resolved paths/symlinks; reject operations outside the approved target.
-- [ ] Define uninstall ownership rules, preserving unrelated and subsequently modified files.
-- [ ] Require explicit destination/effects confirmation for Restore and Uninstall.
-- [ ] Add preflight for target validity, permissions, free space, backup destination and conflicting operations.
-- [ ] Complete shiversoftdev sandbox install/backup/Restore/Uninstall; verify unrelated sentinel files and paths with spaces.
-- [ ] Test cancellation, invalid/unwritable targets and network/download failures in disposable sandboxes.
-- [ ] Design isolated published-binary rollback/interruption tests; never use live game files for fault injection.
-- [ ] Test Linux published CLI/GUI in a clean desktop VM without separately installed .NET.
-- [ ] Test published Windows x64/x86 CLI/GUI startup and full sandbox lifecycle.
-- [ ] Gate real-game launch/patch verification behind safety validation; do not infer functionality from copying files.
-- [ ] Investigate reported update-check Not Found result and distinguish installer/patch update checks.
-- [ ] Make download/checksum wording match checks actually performed.
-- [ ] Review release integrity, signing, licensing/third-party notices and release acceptance checklist.
+- [ ] Record BO3 build, patch source/release/asset, AAE or AAE Lite version, map and Windows/Linux environment.
+- [ ] Establish whether installing patch files actually addresses the intended compatibility problem; distinguish it from game rollback or alternative-client installation.
+- [ ] Test representative AAE and AAE Lite workflows separately. Do not build an exhaustive map database.
+- [ ] Review latest-release selection; design an explicit validated default without silently adopting untested releases. Older compatibility-tested does not mean more secure.
+- [ ] Explain every supported source, requirements, limitations, official links, last review date and evidence-based reason for choosing it; keep advanced alternatives secondary.
 
-## P1: detection and installed state
+## 2. Safe installation and recovery
 
-- [ ] Inspect actual detection before redesign; cover supported Steam layouts and secondary/custom libraries.
-- [ ] Auto-select one validated candidate; require choice for several; retain Browse/Rescan.
-- [ ] Label detected, remembered and manual destinations; show full/resolved path and rejection reasons.
-- [ ] Inspect installed source/version, manifest validity, missing/modified files and backup availability without guessing ownership.
-- [ ] Keep CLI equivalents and stable exit codes/noninteractive behavior; consider JSON output.
+- [ ] Review manifest path confinement including resolved paths, ownership rules, modified/unrelated-file preservation and protected game files.
+- [ ] Validate destination, permissions, free space, backup destination and conflicting operations before writes.
+- [ ] Confirm destination/effects for Restore/Uninstall; document precise source-specific behavior.
+- [ ] Test cancellation, failed downloads, unwritable/invalid destinations and isolated rollback/interruption behavior. Never fault-test live games.
+- [ ] Complete shiversoftdev sandbox lifecycle, unrelated sentinel-file preservation and paths-with-spaces tests.
+- [ ] Investigate update-check Not Found; distinguish download completion, hash recording and trusted checksum verification.
 
-## P1: streamlined GUI and documentation
+## 3. Streamline the existing interfaces
 
-- [ ] Inspect current AXAML/view models/screenshots, then prototype Install, Manage installation, Activity & reports, and Help & diagnostics.
-- [ ] Keep destination/state prominent; distinguish patch source/version from installer version.
-- [ ] Preview additions/replacements/backups/warnings before explicit approval; invalidate stale plans after inputs change.
-- [ ] Show staged progress, completion summary and expandable logs; disable conflicting commands and explain cancellation limits.
-- [ ] Separate Restore/Uninstall from Install; explain precise semantics before confirmation.
-- [ ] Provide short inline explanations and accessible expanded help for every substantive function.
-- [ ] Bundle offline getting-started, safety/recovery and troubleshooting help with curated, validated upstream/project links.
-- [ ] Cover detection, access, downloads, dependencies, game/Proton launch, recovery and containers; do not imply unsupported fixes.
-- [ ] Test keyboard navigation, accessible names, contrast, scaling, resizing and long paths on Windows/Linux.
+- [ ] Inspect current detection/UI before redesign; auto-select one validated game candidate, ask for multiple, retain Browse/Rescan and visible full destination.
+- [ ] Prototype one guided installation screen with secondary recovery/help and expandable technical details; avoid committing to a large dashboard.
+- [ ] Explain purpose, source/version, backup, preview, approval, progress and next steps in plain language.
+- [ ] Invalidate previews after relevant inputs change; disable conflicting operations and explain cancellation availability.
+- [ ] Bundle short offline walkthrough, recovery help and troubleshooting links; explain Restore versus Uninstall.
+- [ ] Test keyboard access, contrast, scaling, resizing and long paths on both desktop platforms.
 
-## P1: source information for every supported source
+## 4. Proportionate reporting for all functions
 
-- [ ] Provide maintainer, purpose, selected release/asset, documented features, requirements, limitations, official links and last-reviewed date.
-- [ ] Explain evidence-based reasons to choose each source; avoid unsupported safer/better/stabler rankings.
-- [ ] Compare sources side by side and retain bundled offline descriptions.
-- [ ] Separate upstream claims, installer support, platform installation tests and actual game verification.
+- [ ] Provide consistent outcomes for detection, validation, dry run, download/verification, install, backup, Restore/recovery, uninstall, updates, settings and diagnostics/export across sources and CLI/GUI.
+- [ ] Use structured results and staged events: intended versus actual changes, warnings, backup/recovery evidence and safe next steps. Do not log sensitive settings values.
+- [ ] Distinguish success, warnings, preview, cancellation, no-change failure, verified rollback, recovery required and interrupted/unknown state.
+- [ ] Start with recent-operation summary, expandable log, copy summary, TXT and redacted ZIP export; add JSON only if useful for support/testing.
+- [ ] Preserve useful evidence on interruption, redact at collection/export, preview bundle contents and exclude game/config/backup contents by default. No automatic uploads.
+- [ ] Avoid navigation noise/recursive export reports; report-export failure must not relabel a successful installation as failed.
 
-## P1/P2: all-function reporting
+## 5. Release acceptance
 
-- [ ] Use shared structured operation IDs, parent/child stages, timestamps, duration and persisted final state; do not infer outcomes by parsing log strings.
-- [ ] Cover detection, target validation, preview/dry run, download/verification, install, backup, Restore/recovery, uninstall, updates, settings and diagnostics/export for every source and CLI/GUI.
-- [ ] Record planned versus actual file changes, backup/rollback evidence, warnings and safe next steps.
-- [ ] Distinguish completion, warnings, preview, cancellation before changes, verified cancellation recovery, failure without changes, verified rollback, recovery required and interrupted/unknown state.
-- [ ] Never equate installation with a verified working game; never claim rollback without evidence.
-- [ ] Persist incrementally; add searchable/filterable history, summary/details, retention and explicit deletion controls.
-- [ ] Avoid navigation noise and recursive export history; export errors must not change installation outcome.
-- [ ] Add TXT, Markdown, JSON, offline HTML and ZIP support bundles first; PDF next; optional DOCX and CSV later.
-- [ ] Keep renderers separate from installer Core; validate dependency licenses, fonts, Unicode and self-contained publishing on all targets.
-- [ ] Redact secrets/personal paths; preview exports; exclude game/backup/config contents by default; encode HTML; no automatic uploads.
-- [ ] Test privacy at collection and export, interrupted records, outcome consistency and equivalent exports across platforms.
+- [ ] Validate published Windows x64/x86 CLI/GUI and Linux x64 CLI/GUI, including clean machines without .NET and sandbox lifecycle.
+- [ ] Keep Core business rules, shared Avalonia presentation, CLI equivalents and user documentation aligned; platform-specific behavior still needs testing.
+- [ ] Validate target game/mod/map behavior only after safety checks; do not equate CI or copying files with game functionality.
+- [ ] Review dependencies, licensing, signatures/checksums and final artifacts; publication remains separate from merge.
+- [ ] Record exact artifact/commit, test conditions, results and limitations; review final PR checks and links.
 
-## P2: immutable and container compatibility
+## Deferred / not release commitments
 
-- [ ] Test an immutable desktop without changing the base OS; use user-writable state locations and clear native-dependency diagnostics.
-- [ ] Refuse read-only game targets clearly; defer overlays/staged copies until recovery semantics are designed.
-- [ ] Test rootless Podman and document Docker one-shot CLI with explicit target mounts and persistent backups/logs.
-- [ ] Validate UID/GID ownership and SELinux; avoid privileged mode, engine sockets, blanket chown/relabel and broad host mounts.
-- [ ] Test Distrobox discovery/permissions; document that shared host files are not an isolation boundary.
+Dedicated servers, hosting/SteamCMD/services, Quadlets, Docker/Podman products, advanced Distrobox integration, read-only-game overlays, general mod/client management, PDF/DOCX/CSV/HTML export suites, searchable history dashboards and exhaustive map catalogs. Reconsider only for demonstrated user needs. Basic permission diagnostics and user-writable state remain relevant on immutable/container environments; do not disable OS immutability or imply Distrobox isolates host files.
 
-## Research / deferred
+## Maintenance rules
 
-- [ ] Establish upstream compatibility with the precise dedicated-server executable before claiming support; distinguish client/server/unknown targets.
-- [ ] Keep hosting, SteamCMD, ports and service lifecycle separate from installer scope.
-- [ ] Consider rootless Quadlets only for a validated use case; no automatic patching at boot/login/server restart by default.
-
-## Follow-up maintenance (separate scope)
-
-- [ ] Review need for CONTRIBUTING, PR/bug templates, private security reporting instructions, architecture overview and release checklist.
-- [ ] Keep roadmap, validation evidence, delivered release notes and user instructions distinct.
-- [ ] Audit cleanup candidates and obtain exact-path deletion approval before removing files.
+Every completed change needs PR/commit and relevant evidence. Distinguish implementation, merge, CI, manual testing and release. Keep useful tests/packaging, avoid duplicate status documents/issues, and require exact-path approval before deletion. Contributor/security/templates/automation work is a separate small follow-up, not feature expansion.
