@@ -356,11 +356,26 @@ public class MainViewModel : ObservableObject
 
     private async Task UninstallAsync()
     {
-        if (SelectedInstall is null) return;
+        if (IsBusy || SelectedInstall is null || _window is null) return;
+        var game = SelectedInstall;
+        var gamePath = game.Path;
         IsBusy = true;
         try
         {
-            var game = SelectedInstall;
+            var approved = await T7PatchInstaller.Gui.Views.RecoveryConfirmation.ShowAsync(
+                _window,
+                "Confirm patch uninstall",
+                gamePath,
+                "This runs the installer-tracked patch uninstall in the selected folder. "
+                + "Tracked patch files may be removed or replaced with backed-up versions. "
+                + "This is not a Steam game uninstall. Continue?",
+                "Uninstall tracked patch");
+            if (!approved)
+            {
+                StatusText = "Uninstall cancelled. No changes made.";
+                return;
+            }
+
             var result = await Task.Run(() => new PatchInstaller().Uninstall(
                 game,
                 new Progress<string>(AppendLog)));
@@ -381,12 +396,28 @@ public class MainViewModel : ObservableObject
 
     private async Task RestoreAsync()
     {
-        if (SelectedInstall is null) return;
+        if (IsBusy || SelectedInstall is null || _window is null) return;
+        var game = SelectedInstall;
+        var gamePath = game.Path;
         IsBusy = true;
         try
         {
+            var approved = await T7PatchInstaller.Gui.Views.RecoveryConfirmation.ShowAsync(
+                _window,
+                "Confirm backup restore",
+                gamePath,
+                "This runs the patch backup restore in the selected folder. "
+                + "Files covered by the backup may overwrite their current versions. "
+                + "This is not a full-game backup restore. Continue?",
+                "Restore backup");
+            if (!approved)
+            {
+                StatusText = "Restore cancelled. No changes made.";
+                return;
+            }
+
             var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
-                SelectedInstall.Path,
+                gamePath,
                 new Progress<string>(AppendLog)));
             StatusText = restored ? "Backup restored." : "No backup found.";
         }
