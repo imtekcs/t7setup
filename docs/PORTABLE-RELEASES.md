@@ -1,55 +1,41 @@
-# Portable CLI and GUI releases
+# Portable builds and releases
+
+See [README](../README.md), [roadmap](ROADMAP.md), [validation](VALIDATION.md) and [compatibility](COMPATIBILITY.md).
 
 ## Distribution contract
 
-This application is a portable game-patch utility, not an application that users install. Keep C#, Avalonia, and the shared Core library. Both front ends must publish as self-contained single-file applications: Windows .exe files and Linux ELF executables. Users do not install the .NET runtime or run an MSI/setup program. Existing Inno Setup files are legacy optional tooling and are not used by CI; do not distribute their output as the default application. Portable does not mean zero writes: patch operations write to the selected game directory, and the current utility uses temporary files, logs, and per-user configuration. Native bundle extraction can also use temporary storage. Linux system-library and desktop requirements still apply.
+Retain C#, Avalonia, shared Core and portable self-contained single-file Windows x64/x86 and Linux x64 CLI/GUI. Users do not separately install .NET or run a setup program. Existing Inno Setup assets are optional legacy tooling, not the default CI distribution. Portable still uses game files, user state/logs, temporary storage and possibly native bundle extraction; Linux native/desktop requirements apply.
 
-## SDK and compatibility
+## Build and publish
 
-All four projects target net10.0. global.json selects a stable .NET 10 SDK; CI installs 10.0.x. Package versions are initially retained to isolate the runtime migration. Their compatibility is pending build, test, dependency review, and published-application validation; no compatibility or antivirus guarantee is implied. The earlier successful .NET 8 Windows tests do not establish .NET 10 compatibility.
+Use a stable .NET 10 SDK compatible with global.json. The migration is merged, but dependency, clean-machine and interactive compatibility still require validation. Earlier .NET 8 tests alone do not validate .NET 10.
 
-Run from a machine with the .NET 10 SDK:
-
-```
+```bash
 dotnet --version
 dotnet build T7PatchInstaller.sln -c Release
 dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -c Release
 dotnet list T7PatchInstaller.sln package --vulnerable --include-transitive
+dotnet publish src/T7PatchInstaller.Cli -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/cli-linux-x64
+dotnet publish src/T7PatchInstaller.Gui -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/gui-linux-x64
 ```
 
-Resolve actionable dependency findings and record results before release. A dependency upgrade should be explicit and retested, not hidden in the framework migration.
+Repeat publishing for win-x64 and win-x86 in separate output directories. Review actionable dependency findings; dependency changes must be explicit and retested.
 
-## CI coverage
+## CI and manual gates
 
-The matrix retains win-x64, win-x86, and linux-x64, with independent jobs. It restores the test project explicitly, permits build-time restore, runs Core tests, publishes both front ends, rejects runtime DLL/JSON sidecars, and smoke-tests the actual published CLI with --version. Core tests use the runner's default test host, not a separately forced x86 host. The Windows x86 published CLI is smoke-tested on the Windows runner. CI does not yet validate interactive GUI use, a real game installation, Steam Deck, or all Linux distributions. Build artifacts are unsigned unless signed separately.
+The migration PR records three-target build/test/publish, output checks, archives/checksums and published CLI smoke tests. Default test-host architecture is not forced x86. CI does not establish GUI interaction, game/mod compatibility or every Linux distribution. Check the final commit's actual results.
 
-## Manual validation required
+Validate published CLI/GUI without separate .NET; GUI discovery/browsing, source selection, progress/errors, launch/open-folder; each supported payload; isolated preview/backup/install/cancel/Restore/Uninstall and recovery; unchanged protected game files; temporary cleanup and retained recovery data when rollback is incomplete. Never fault-test live games. Record artifact identity, versions, hashes and limitations. A computed hash is not trusted authenticity verification. Use COMPATIBILITY.md for actual game/mod tests, separate from installation evidence.
 
-No manual validation is claimed by this document. Record OS, architecture, commit, result, and logs for each step:
+## Windows signing and final artifacts
 
-- On Windows, launch CLI and GUI on a test machine without a separately installed .NET runtime.
-- On a supported Linux desktop, launch both published binaries without a separately installed .NET runtime; check desktop/system-library prerequisites and executable permissions.
-- Check GUI rendering, browse/detect, source selection, progress, error display, and launch/open-folder actions.
-- Use an isolated test game-directory copy for overwrite/backup/install/cancel/restore/uninstall exercises. Never deliberately damage a live game installation.
-- Validate each supported upstream patch layout and OS-specific asset selection; record the upstream version and hash. A computed hash alone is not authenticity verification.
-- Confirm the game executable is unchanged. Protected-file enforcement, manifest-path trust, and uninstall ownership remain separate unresolved review findings.
-- Confirm temporary data cleanup after success and complete rollback, and retained recovery data after incomplete rollback.
-
-## Windows signing and final checksums
-
-Signing support is implemented, not a claim that outputs are signed. Use a legitimate code-signing identity in the Windows current-user certificate store. Do not commit or paste private keys, PFX passwords, or certificates with private keys. CI deliberately does not import a signing secret or sign untrusted pull-request output.
-
-After validating a trusted build, sign only the application's own CLI and GUI output directories, never downloaded game-patch binaries:
+Signing support does not mean artifacts are signed. Use a legitimate current-user code-signing identity. Never commit private keys, PFX passwords or certificates with private keys; never sign untrusted PR output or downloaded game-patch files.
 
 ```powershell
 ./packaging/sign-windows.ps1 -Path ./artifacts/cli-win-x64 -CertificateThumbprint YOUR_THUMBPRINT
 ./packaging/sign-windows.ps1 -Path ./artifacts/gui-win-x64 -CertificateThumbprint YOUR_THUMBPRINT
 ```
 
-Repeat for win-x86 if released. The script requires a valid timestamped SHA-256 Authenticode signature and stops on errors. Signing does not guarantee SmartScreen reputation or absence of antivirus false positives. Inspect and submit legitimate false positives to the detecting vendor; never make disabling protection the standard workflow.
+Repeat for x86 if released. Verify timestamped SHA-256 Authenticode results and stop on errors. Signing does not guarantee antivirus acceptance/reputation; investigate false positives rather than advising disabled protection. Sign trusted application outputs first, recreate archives, regenerate final checksums, and verify again: signing changes bytes. Do not label unsigned files signed. Linux does not use Authenticode; plain checksum manifests are not independent publisher authentication.
 
-Sign first, then recreate Windows ZIPs and regenerate checksums for the signed executables and final archives. Signing changes the bytes, so unsigned CI checksums are no longer valid. Verify signatures and hashes again before uploading the signed replacements. CI tag runs create a DRAFT release only; the maintainer must replace unsigned Windows artifacts and their checksum manifests, complete manual validation, verify release contents, and explicitly publish the release. Do not label unsigned artifacts signed. Linux archives do not receive Authenticode signatures; SHA-256 manifests detect changes but are not independent publisher authentication.
-
-## Rollout status
-
-This branch includes the rollback fix from PR #12 but does not merge it. Review the rollback PR and the runtime/CI migration separately. At the time of implementation, .NET 10 builds, automated tests, interactive validation, signing, and release publication are pending. Do not describe all six migration steps as validated until their evidence has been recorded.
+Tagged CI is intended to create draft releases only. Verify workflow behavior, replace unsigned Windows artifacts/checksums as appropriate, complete manual validation, inspect release contents and explicitly approve publication. PRs #12/#13 are merged and #16 integrated; previous all-pending rollout wording is obsolete. Remaining safety, game compatibility, clean-machine, Windows interactive, signing and publication gates remain separate. Documentation merge is not release approval.

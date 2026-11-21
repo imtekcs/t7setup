@@ -1,0 +1,67 @@
+# Focused roadmap
+
+Updated 2026-11-21. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
+
+See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md), [portable releases](PORTABLE-RELEASES.md) and [cleanup](CLEANUP-AUDIT.md).
+
+## Completed foundations
+
+GitHub merge metadata was reviewed; historical test claims below are attributed PR records, not fresh execution.
+
+- [x] [PR #12](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/12) merged: scoped rollback safety, retained recovery data and five regression cases. PR records successful run 44787177028 and earlier owner-reported Windows/.NET 8 build with 14 tests.
+- [x] [PR #16](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/16) merged into migration branch: Linux payload-root normalization and four regression tests. PR records both-source previews and 18 tests.
+- [x] [PR #13](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/13) merged into main: .NET 10, portable CLI/GUI, Windows x64/x86 and Linux x64 CI. PR records successful run 44789707532; release skipped.
+- [x] User-reported Scroptss synthetic install/backup/Restore/Uninstall recorded in VALIDATION.md.
+
+Completed foundations do not close separate safety or game-compatibility gaps.
+
+## 1. Establish the correct workflow
+
+- [ ] Record BO3 build, patch source/release/asset, AAE or AAE Lite version, map and Windows/Linux environment.
+- [ ] Establish whether installing patch files actually addresses the intended compatibility problem; distinguish it from game rollback or alternative-client installation.
+- [ ] Test representative AAE and AAE Lite workflows separately. Do not build an exhaustive map database.
+- [ ] Review latest-release selection; design an explicit validated default without silently adopting untested releases. Older compatibility-tested does not mean more secure.
+- [ ] Explain every supported source, requirements, limitations, official links, last review date and evidence-based reason for choosing it; keep advanced alternatives secondary.
+
+## 2. Safe installation and recovery
+
+- [ ] Review manifest path confinement including resolved paths, ownership rules, modified/unrelated-file preservation and protected game files.
+- [ ] Validate destination, permissions, free space, backup destination and conflicting operations before writes.
+- [ ] Confirm destination/effects for Restore/Uninstall; document precise source-specific behavior.
+- [ ] Test cancellation, failed downloads, unwritable/invalid destinations and isolated rollback/interruption behavior. Never fault-test live games.
+- [ ] Complete shiversoftdev sandbox lifecycle, unrelated sentinel-file preservation and paths-with-spaces tests.
+- [ ] Investigate update-check Not Found; distinguish download completion, hash recording and trusted checksum verification.
+
+## 3. Streamline the existing interfaces
+
+- [ ] Inspect current detection/UI before redesign; auto-select one validated game candidate, ask for multiple, retain Browse/Rescan and visible full destination.
+- [ ] Prototype one guided installation screen with secondary recovery/help and expandable technical details; avoid committing to a large dashboard.
+- [ ] Explain purpose, source/version, backup, preview, approval, progress and next steps in plain language.
+- [ ] Invalidate previews after relevant inputs change; disable conflicting operations and explain cancellation availability.
+- [ ] Bundle short offline walkthrough, recovery help and troubleshooting links; explain Restore versus Uninstall.
+- [ ] Test keyboard access, contrast, scaling, resizing and long paths on both desktop platforms.
+
+## 4. Proportionate reporting for all functions
+
+- [ ] Provide consistent outcomes for detection, validation, dry run, download/verification, install, backup, Restore/recovery, uninstall, updates, settings and diagnostics/export across sources and CLI/GUI.
+- [ ] Use structured results and staged events: intended versus actual changes, warnings, backup/recovery evidence and safe next steps. Do not log sensitive settings values.
+- [ ] Distinguish success, warnings, preview, cancellation, no-change failure, verified rollback, recovery required and interrupted/unknown state.
+- [ ] Start with recent-operation summary, expandable log, copy summary, TXT and redacted ZIP export; add JSON only if useful for support/testing.
+- [ ] Preserve useful evidence on interruption, redact at collection/export, preview bundle contents and exclude game/config/backup contents by default. No automatic uploads.
+- [ ] Avoid navigation noise/recursive export reports; report-export failure must not relabel a successful installation as failed.
+
+## 5. Release acceptance
+
+- [ ] Validate published Windows x64/x86 CLI/GUI and Linux x64 CLI/GUI, including clean machines without .NET and sandbox lifecycle.
+- [ ] Keep Core business rules, shared Avalonia presentation, CLI equivalents and user documentation aligned; platform-specific behavior still needs testing.
+- [ ] Validate target game/mod/map behavior only after safety checks; do not equate CI or copying files with game functionality.
+- [ ] Review dependencies, licensing, signatures/checksums and final artifacts; publication remains separate from merge.
+- [ ] Record exact artifact/commit, test conditions, results and limitations; review final PR checks and links.
+
+## Deferred / not release commitments
+
+Dedicated servers, hosting/SteamCMD/services, Quadlets, Docker/Podman products, advanced Distrobox integration, read-only-game overlays, general mod/client management, PDF/DOCX/CSV/HTML export suites, searchable history dashboards and exhaustive map catalogs. Reconsider only for demonstrated user needs. Basic permission diagnostics and user-writable state remain relevant on immutable/container environments; do not disable OS immutability or imply Distrobox isolates host files.
+
+## Maintenance rules
+
+Every completed change needs PR/commit and relevant evidence. Distinguish implementation, merge, CI, manual testing and release. Keep useful tests/packaging, avoid duplicate status documents/issues, and require exact-path approval before deletion. Contributor/security/templates/automation work is a separate small follow-up, not feature expansion.
