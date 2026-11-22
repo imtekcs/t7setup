@@ -13,8 +13,18 @@ internal static class RecoveryConfirmation
         string explanation, string actionLabel)
     {
         var approved = false;
-        var cancel = new Button { Content = "Cancel", MinWidth = 90 };
-        var proceed = new Button { Content = actionLabel, MinWidth = 90 };
+        var cancel = new Button
+        {
+            Content = "Cancel",
+            MinWidth = 112,
+        };
+
+        var proceed = new Button
+        {
+            Content = actionLabel,
+            MinWidth = 144,
+            FontWeight = FontWeight.SemiBold,
+        };
 
         var buttons = new WrapPanel
         {
@@ -44,15 +54,17 @@ internal static class RecoveryConfirmation
         {
             Text = gamePath,
             IsReadOnly = true,
-            TextWrapping = TextWrapping.Wrap
+            TextWrapping = TextWrapping.Wrap,
+            Padding = new Thickness(10),
         });
         content.Children.Add(buttons);
 
         var dialog = new Window
         {
             Title = title,
+            FontSize = 14,
             Width = 540,
-            Height = 320,
+            SizeToContent = SizeToContent.Height,
             MinWidth = 360,
             MinHeight = 240,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,

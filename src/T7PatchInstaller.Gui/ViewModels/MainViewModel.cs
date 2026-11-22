@@ -114,6 +114,14 @@ public class MainViewModel : ObservableObject
         set => SetProperty(ref _progress, value);
     }
 
+    private bool _showInstallProgress;
+
+    public bool ShowInstallProgress
+    {
+        get => _showInstallProgress;
+        private set => SetProperty(ref _showInstallProgress, value);
+    }
+
     public bool IsBusy
     {
         get => _isBusy;
@@ -190,7 +198,7 @@ public class MainViewModel : ObservableObject
                         Installs.Add(i);
                     SelectedInstall = Installs.FirstOrDefault();
                     StatusText = found.Count > 0
-                        ? $"Found {found.Count} installation(s)."
+                        ? (found.Count == 1 ? "Found 1 installation." : $"Found {found.Count} installations.")
                         : "No installations found. Use Browse.";
                 });
             }
@@ -252,6 +260,7 @@ public class MainViewModel : ObservableObject
         IsBusy = true;
         Progress = 0;
         ProgressText = "Starting...";
+        ShowInstallProgress = true;
         StatusText = DryRun ? "Dry-run in progress..." : "Installing...";
 
         var game = SelectedInstall;
@@ -343,6 +352,7 @@ public class MainViewModel : ObservableObject
                 try { if (Directory.Exists(extractFolder)) Directory.Delete(extractFolder, true); }
                 catch { /* ignore */ }
             }
+            ShowInstallProgress = false;
             _installCancellation = null;
             IsBusy = false;
             RaiseCanExecute();
@@ -406,9 +416,9 @@ public class MainViewModel : ObservableObject
                 _window,
                 "Confirm backup restore",
                 gamePath,
-                "This runs the patch backup restore in the selected folder. "
-                + "Files covered by the backup may overwrite their current versions. "
-                + "This is not a full-game backup restore. Continue?",
+                "Restore the latest patch backup in the selected folder?\n\n"
+                + "Files included in the backup may replace their current versions. "
+                + "This restores patch-related files only, not the complete game.",
                 "Restore backup");
             if (!approved)
             {
