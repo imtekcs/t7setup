@@ -43,7 +43,8 @@ public class PatchInstaller
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        var plan = Plan(extractedPatchFolder, game.Path);
+        var gameRoot = Path.GetFullPath(game.Path);
+        var plan = Plan(extractedPatchFolder, gameRoot);
         var overwrites = plan.Where(p => p.WillOverwrite).ToList();
         progress?.Report($"Files to install: {plan.Count} ({overwrites.Count} will overwrite existing files)");
 
@@ -67,7 +68,7 @@ public class PatchInstaller
         var cleanupRollback = true;
         if (createBackup && overwrites.Count > 0)
         {
-            backupRoot = Path.Combine(game.Path, "T7Patch_Backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            backupRoot = Path.Combine(gameRoot, "T7Patch_Backup_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             Directory.CreateDirectory(backupRoot);
             progress?.Report($"Backup folder: {backupRoot}");
         }
@@ -117,7 +118,7 @@ public class PatchInstaller
             var manifest = new InstallManifest(backupRoot ?? string.Empty,
                 plan.Select(file => file.RelativePath).ToArray(), 2,
                 backedUpFiles.ToArray(), overwrittenFiles.ToArray());
-            File.WriteAllText(Path.Combine(game.Path, ManifestFileName),
+            File.WriteAllText(Path.Combine(gameRoot, ManifestFileName),
                 JsonSerializer.Serialize(manifest, PatchInstallerJsonSerializerContext.Default.InstallManifest));
         }
         catch (Exception installationError)

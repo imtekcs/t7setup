@@ -563,6 +563,72 @@ public sealed class RecoverySafetyTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Relative_game_path_install_supports_recovery(bool uninstall)
+    {
+        var currentDirectory = Environment.CurrentDirectory;
+        var root = Path.Combine(
+            currentDirectory, "TestResults", "RelativePathRecovery",
+            Guid.NewGuid().ToString("N"));
+        var source = Path.Combine(root, "source");
+        var gamePath = Path.Combine(root, "game");
+        Directory.CreateDirectory(source);
+        Directory.CreateDirectory(gamePath);
+
+        var relativeGamePath = Path.GetRelativePath(currentDirectory, gamePath);
+        Assert.False(Path.IsPathFullyQualified(relativeGamePath));
+
+        var existing = Path.Combine(gamePath, "existing.txt");
+        var added = Path.Combine(gamePath, "new.txt");
+        var manifestPath = Path.Combine(gamePath, "T7PatchInstaller.install.json");
+
+        File.WriteAllText(existing, "original");
+        File.WriteAllText(Path.Combine(source, "existing.txt"), "patched");
+        File.WriteAllText(Path.Combine(source, "new.txt"), "new patch file");
+
+        var installer = new PatchInstaller();
+        installer.Install(new GameInstall
+        {
+            Path = relativeGamePath,
+            Type = InstallType.Native,
+            DisplayName = "Disposable relative-path install test"
+        }, source, createBackup: true, dryRun: false);
+
+        Assert.Equal("patched", File.ReadAllText(existing));
+        Assert.Equal("new patch file", File.ReadAllText(added));
+
+        using (var manifest = JsonDocument.Parse(File.ReadAllText(manifestPath)))
+        {
+            var backupFolder = manifest.RootElement
+                .GetProperty("BackupFolder").GetString()!;
+            Assert.True(Path.IsPathFullyQualified(backupFolder),
+                $"BackupFolder must be absolute. Fixture retained at: {root}");
+            Assert.Equal("original",
+                File.ReadAllText(Path.Combine(backupFolder, "existing.txt")));
+        }
+
+        if (uninstall)
+        {
+            installer.Uninstall(new GameInstall
+            {
+                Path = gamePath,
+                Type = InstallType.Native,
+                DisplayName = "Disposable relative-path uninstall test"
+            });
+            Assert.False(File.Exists(added));
+            Assert.False(File.Exists(manifestPath));
+        }
+        else
+        {
+            Assert.True(installer.RestoreLatestBackup(gamePath));
+            Assert.Equal("new patch file", File.ReadAllText(added));
+            Assert.True(File.Exists(manifestPath));
+        }
+
+        Assert.Equal("original", File.ReadAllText(existing));
+    }
     private static string CreateRoot()
     {
         var root = Path.Combine(
