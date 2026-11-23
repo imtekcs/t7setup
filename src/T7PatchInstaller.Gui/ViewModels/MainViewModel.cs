@@ -114,6 +114,14 @@ public class MainViewModel : ObservableObject
         set => SetProperty(ref _progress, value);
     }
 
+    private bool _showInstallProgress;
+
+    public bool ShowInstallProgress
+    {
+        get => _showInstallProgress;
+        private set => SetProperty(ref _showInstallProgress, value);
+    }
+
     public bool IsBusy
     {
         get => _isBusy;
@@ -190,7 +198,7 @@ public class MainViewModel : ObservableObject
                         Installs.Add(i);
                     SelectedInstall = Installs.FirstOrDefault();
                     StatusText = found.Count > 0
-                        ? $"Found {found.Count} installation(s)."
+                        ? (found.Count == 1 ? "Found 1 installation." : $"Found {found.Count} installations.")
                         : "No installations found. Use Browse.";
                 });
             }
@@ -252,6 +260,7 @@ public class MainViewModel : ObservableObject
         IsBusy = true;
         Progress = 0;
         ProgressText = "Starting...";
+        ShowInstallProgress = true;
         StatusText = DryRun ? "Dry-run in progress..." : "Installing...";
 
         var game = SelectedInstall;
@@ -343,6 +352,7 @@ public class MainViewModel : ObservableObject
                 try { if (Directory.Exists(extractFolder)) Directory.Delete(extractFolder, true); }
                 catch { /* ignore */ }
             }
+            ShowInstallProgress = false;
             _installCancellation = null;
             IsBusy = false;
             RaiseCanExecute();
@@ -356,11 +366,26 @@ public class MainViewModel : ObservableObject
 
     private async Task UninstallAsync()
     {
-        if (SelectedInstall is null) return;
+        if (IsBusy || SelectedInstall is null || _window is null) return;
+        var game = SelectedInstall;
+        var gamePath = game.Path;
         IsBusy = true;
         try
         {
-            var game = SelectedInstall;
+            var approved = await T7PatchInstaller.Gui.Views.RecoveryConfirmation.ShowAsync(
+                _window,
+                "Confirm patch uninstall",
+                gamePath,
+                "This runs the installer-tracked patch uninstall in the selected folder. "
+                + "Tracked patch files may be removed or replaced with backed-up versions. "
+                + "This is not a Steam game uninstall. Continue?",
+                "Uninstall tracked patch");
+            if (!approved)
+            {
+                StatusText = "Uninstall cancelled. No changes made.";
+                return;
+            }
+
             var result = await Task.Run(() => new PatchInstaller().Uninstall(
                 game,
                 new Progress<string>(AppendLog)));
@@ -381,12 +406,28 @@ public class MainViewModel : ObservableObject
 
     private async Task RestoreAsync()
     {
-        if (SelectedInstall is null) return;
+        if (IsBusy || SelectedInstall is null || _window is null) return;
+        var game = SelectedInstall;
+        var gamePath = game.Path;
         IsBusy = true;
         try
         {
+            var approved = await T7PatchInstaller.Gui.Views.RecoveryConfirmation.ShowAsync(
+                _window,
+                "Confirm backup restore",
+                gamePath,
+                "Restore the latest patch backup in the selected folder?\n\n"
+                + "Files included in the backup may replace their current versions. "
+                + "This restores patch-related files only, not the complete game.",
+                "Restore backup");
+            if (!approved)
+            {
+                StatusText = "Restore cancelled. No changes made.";
+                return;
+            }
+
             var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
-                SelectedInstall.Path,
+                gamePath,
                 new Progress<string>(AppendLog)));
             StatusText = restored ? "Backup restored." : "No backup found.";
         }

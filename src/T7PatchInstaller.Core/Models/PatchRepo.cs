@@ -13,7 +13,7 @@ public class PatchRepo
         {
             Owner = "Scroptss",
             Name = "T7Patch",
-            DisplayName = "Scroptss/T7Patch (maintained, recommended)"
+            DisplayName = "Scroptss/T7Patch"
         },
         new PatchRepo
         {
