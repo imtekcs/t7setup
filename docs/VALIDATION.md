@@ -1,6 +1,6 @@
 # Validation evidence
 
-Updated 2026-11-21. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
+Updated 2026-11-23. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
 
 ## Repository observations
 
@@ -20,6 +20,26 @@ Synthetic game only; no live BO3 changes or game launch reported.
 - [x] Uninstall removed DLLs/manifest, preserved original configuration, backup directory and zone/players directories.
 
 The user provided cmp/find output for Restore/Uninstall. Earlier conversation also reported CLI help/version, GUI detection, both-source previews and Core tests. These are not fresh execution in this documentation session. Prior Windows source/Core tests are not published Windows application validation.
+
+## User-reported Windows shiversoftdev sandbox results
+
+On 2026-11-23, the user supplied local CLI output and PowerShell verification results for two synthetic Windows game folders. No real-game recovery, patch execution or game launch was reported. These are user-executed source-run tests, not independently executed tests or published-application validation.
+
+Environment reported by the installer: Microsoft Windows NT 10.0.26300.0, 64-bit OS. At evidence-recording time, the repository was clean at commit `a461851419ef330daa6ea4133965bac1af29e2b4` and SDK `10.0.404` was selected. Commit/SDK provenance was captured after testing, not independently at each operation; application/test-process architecture was not separately established.
+
+Source: `shiversoftdev/t7patch`; release label: `Current`; asset: `t7patch_2.04.Windows.Only.zip`. The installer reported archive SHA-256 `4F1AA1AD662DDEFC55944134BF2EF5F2F11152CF5004A058BDB68EEFDBBF6A32` across the recorded previews/installations. This records the downloaded content identity; it does not establish verification against a separately trusted publisher checksum.
+
+- [x] Clean-install preview: 25 files, zero overwrites; before/after snapshots matched.
+- [x] Clean install: original fixture entries preserved; 25 patch files and a version 2 manifest added; destination path contained spaces.
+- [x] GUI Uninstall after clean install: file hashes and directory entries matched the original baseline exactly.
+- [x] Overwrite preview: 25 files, only `settings.json` marked for overwrite; baseline unchanged.
+- [x] Install with backup: version 2 manifest recorded exactly `settings.json` in both `BackedUpFiles` and `OverwrittenFiles`; backup SHA-256 matched the saved original while installed settings differed.
+- [x] GUI Restore: settings SHA-256 matched the original; backup remained intact; all 25 listed files remained present and the manifest was unchanged.
+- [x] GUI Uninstall after Restore: manifest removed; game contents matched the original baseline excluding only the exact retained backup directory; backup settings still matched the original. Baseline comparison covered the unrelated sentinel and original `zone`/`players` directories.
+
+Local evidence is retained in sandbox records `Shiversoftdev-20261123-134614-fca035dd` and `Shiversoftdev-Backup-20261123-141410-83bc437e`. Records include before/after snapshots and provenance; the overwrite sandbox also includes the saved manifest and backup/Restore/Uninstall verification records, with evidence-file hashes in its provenance record. These local records have not been published or independently reviewed as repository artifacts. Private paths and original configuration/backup contents are intentionally not included here.
+
+Remaining gaps include direct Uninstall restoration without prior Restore, shiversoftdev Linux lifecycle coverage, cancellation/failure/interruption cases, published Windows applications, clean-machine runtime independence and actual game/AAE compatibility. These results do not close the broader lifecycle or release-acceptance requirements.
 
 ## Attribution and outstanding validation
 

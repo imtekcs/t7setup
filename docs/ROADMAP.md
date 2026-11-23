@@ -1,6 +1,6 @@
 # Focused roadmap
 
-Updated 2026-11-21. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
+Updated 2026-11-23. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
 
 See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md), [portable releases](PORTABLE-RELEASES.md) and [cleanup](CLEANUP-AUDIT.md).
 
@@ -29,7 +29,8 @@ Completed foundations do not close separate safety or game-compatibility gaps.
 - [ ] Validate destination, permissions, free space, backup destination and conflicting operations before writes.
 - [ ] Confirm destination/effects for Restore/Uninstall; document precise source-specific behavior.
 - [ ] Test cancellation, failed downloads, unwritable/invalid destinations and isolated rollback/interruption behavior. Never fault-test live games.
-- [ ] Complete shiversoftdev sandbox lifecycle, unrelated sentinel-file preservation and paths-with-spaces tests.
+- [x] Record user-reported Windows source-run shiversoftdev clean-install/uninstall and overwrite-backup/Restore/Uninstall-after-Restore tests, including unrelated sentinel preservation and paths with spaces; see VALIDATION.md for evidence and limitations.
+- [ ] Complete remaining shiversoftdev lifecycle coverage, including direct Uninstall restoration without prior Restore and Linux testing; published-app and failure/interruption acceptance remain separate.
 - [ ] Investigate update-check Not Found; distinguish download completion, hash recording and trusted checksum verification.
 
 ## 3. Streamline the existing interfaces
