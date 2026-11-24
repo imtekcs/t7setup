@@ -369,7 +369,7 @@ if (!dryRun)
 
 Console.WriteLine();
 Console.WriteLine($"Log file: {Logger.LogPath}");
-if (!assumeYes)
+if (!assumeYes && !Console.IsInputRedirected && !Console.IsOutputRedirected)
 {
     Console.WriteLine("Press any key to exit...");
     Console.ReadKey(true);

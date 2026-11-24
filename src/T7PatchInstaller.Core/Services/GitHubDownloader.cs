@@ -82,7 +82,7 @@ public class GitHubDownloader
         }
         var sha256 = Convert.ToHexString(SHA256.HashData(data));
         Logger.Info($"Downloaded archive SHA-256: {sha256}");
-        status?.Report($"Download verified (SHA-256 {sha256[..12]}...)");
+        status?.Report($"Download complete (SHA-256 {sha256[..12]}...)");
 
         status?.Report("Extracting...");
         Logger.Info("Extracting archive from memory...");
