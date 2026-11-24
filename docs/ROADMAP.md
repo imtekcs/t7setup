@@ -30,7 +30,8 @@ Completed foundations do not close separate safety or game-compatibility gaps.
 - [ ] Confirm destination/effects for Restore/Uninstall; document precise source-specific behavior.
 - [ ] Test cancellation, failed downloads, unwritable/invalid destinations and isolated rollback/interruption behavior. Never fault-test live games.
 - [x] Record user-reported Windows source-run shiversoftdev clean-install/uninstall and overwrite-backup/Restore/Uninstall-after-Restore tests, including unrelated sentinel preservation and paths with spaces; see VALIDATION.md for evidence and limitations.
-- [ ] Complete remaining shiversoftdev lifecycle coverage, including direct Uninstall restoration without prior Restore and Linux testing; published-app and failure/interruption acceptance remain separate.
+- [x] Record a separate user-reported Windows source-run test demonstrating GUI Uninstall restoration without prior Restore; pre-install provenance and before/after hash evidence are described in VALIDATION.md.
+- [ ] Complete remaining shiversoftdev lifecycle coverage, including Linux testing; published-app and failure/interruption acceptance remain separate.
 - [ ] Investigate update-check Not Found; distinguish download completion, hash recording and trusted checksum verification.
 
 ## 3. Streamline the existing interfaces

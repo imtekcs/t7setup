@@ -39,7 +39,18 @@ Source: `shiversoftdev/t7patch`; release label: `Current`; asset: `t7patch_2.04.
 
 Local evidence is retained in sandbox records `Shiversoftdev-20261123-134614-fca035dd` and `Shiversoftdev-Backup-20261123-141410-83bc437e`. Records include before/after snapshots and provenance; the overwrite sandbox also includes the saved manifest and backup/Restore/Uninstall verification records, with evidence-file hashes in its provenance record. These local records have not been published or independently reviewed as repository artifacts. Private paths and original configuration/backup contents are intentionally not included here.
 
-Remaining gaps include direct Uninstall restoration without prior Restore, shiversoftdev Linux lifecycle coverage, cancellation/failure/interruption cases, published Windows applications, clean-machine runtime independence and actual game/AAE compatibility. These results do not close the broader lifecycle or release-acceptance requirements.
+### Direct Uninstall restoration follow-up
+
+A separate user-executed Windows synthetic test on 2026-11-23 covered GUI Uninstall without prior Restore. Before installation, provenance recorded a clean repository at commit `7bb86281a0b9ab3e079ce19629285b8485048fc9`, SDK `10.0.404` and OS `Microsoft Windows 10.0.26300`. This is separate from the two earlier sandboxes whose commit/SDK provenance was recorded after testing.
+
+- [x] Install with backup reported 25 files and one overwrite, `settings.json`, using the same source/release/asset and reported archive SHA-256 recorded above.
+- [x] Before Uninstall, the backup matched the saved original by SHA-256, the live settings differed, the version 2 manifest recorded exactly one overwrite/backup, and all 25 listed files were present.
+- [x] The user explicitly confirmed selecting GUI Uninstall directly without first using Restore.
+- [x] After Uninstall, settings matched the original, the manifest was absent, and file hashes/directory entries matched baseline excluding only the exact retained backup directory. The retained backup settings also matched the original.
+
+Local evidence is retained in `Shiversoftdev-DirectUninstall-20261123-180233-d026ee0d`, including pre-install provenance, the saved manifest, before/after verification records and a completed summary with supporting evidence-file SHA-256 hashes. These records remain local and are not independently executed or published-artifact validation.
+
+Remaining gaps include shiversoftdev Linux lifecycle coverage, cancellation/failure/interruption cases, published Windows applications, clean-machine runtime independence and actual game/AAE compatibility. These results do not close the broader lifecycle or release-acceptance requirements.
 
 ## Attribution and outstanding validation
 
