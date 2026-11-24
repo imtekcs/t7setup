@@ -54,6 +54,7 @@ Completed foundations do not close separate safety or game-compatibility gaps.
 
 ## 5. Release acceptance
 
+- [x] Record user-reported locally published Windows x64 CLI preview/install-with-backup and published GUI direct Uninstall restoration; see VALIDATION.md for artifact identities, evidence, findings and limitations. This does not close the broader acceptance gate.
 - [ ] Validate published Windows x64/x86 CLI/GUI and Linux x64 CLI/GUI, including clean machines without .NET and sandbox lifecycle.
 - [ ] Keep Core business rules, shared Avalonia presentation, CLI equivalents and user documentation aligned; platform-specific behavior still needs testing.
 - [ ] Validate target game/mod/map behavior only after safety checks; do not equate CI or copying files with game functionality.

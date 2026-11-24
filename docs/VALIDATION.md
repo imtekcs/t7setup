@@ -52,6 +52,29 @@ Local evidence is retained in `Shiversoftdev-DirectUninstall-20261123-180233-d02
 
 Remaining gaps include shiversoftdev Linux lifecycle coverage, cancellation/failure/interruption cases, published Windows applications, clean-machine runtime independence and actual game/AAE compatibility. These results do not close the broader lifecycle or release-acceptance requirements.
 
+## User-reported published Windows x64 sandbox results
+
+On 2026-11-23, the user tested locally published, self-contained single-file Windows x64 CLI and GUI executables built from clean commit `bcbdbb4e84c5cefb9acb4df3dddd1d79de2624a4`, using SDK `10.0.404` on Windows `10.0.26300`. These were local publish outputs, not downloaded CI artifacts. The CLI reported version `1.2.0`; the machine has .NET installed.
+
+Executable SHA-256 identities:
+
+- CLI: `22CB17E36E30183330BCBC8959E0238C4CD26D7A2123E4BA5965FA718031AA63`
+- GUI: `D7FBEEE47559AAE4D5A47CA2CA0FCD1C71001EAA652D8978C1D4D366E0226C00`
+
+The synthetic destination contained a non-executable game marker, original `settings.json`, an unrelated sentinel and `zone`/`players` directories. Source was `shiversoftdev/t7patch`, release label `Current`, asset `t7patch_2.04.Windows.Only.zip`. Preview and installation reported archive SHA-256 `4F1AA1AD662DDEFC55944134BF2EF5F2F11152CF5004A058BDB68EEFDBBF6A32`; this identifies downloaded content, not independent publisher-checksum authentication. The installer update check was skipped.
+
+- [x] Published CLI `--version` and `--help` returned exit code 0.
+- [x] Published CLI preview planned 25 files and one overwrite, `settings.json`; before/after file hashes and directory entries matched.
+- [x] Published CLI installation with backup returned exit code 0. Backup settings matched the saved original while installed settings differed; original fixture files and directories were preserved.
+- [x] Version 2 manifest listed 25 files and exactly `settings.json` as overwritten/backed up. The GUI-launch preflight required all listed files to be present.
+- [x] The user confirmed direct Uninstall through the published GUI without prior Restore. Subsequent verification found restored and retained-backup settings identical to the original, the manifest absent, and the destination equal to baseline excluding only the exact retained backup directory.
+
+Local evidence is retained under `Published-WinX64-20261123-215335-8c7a9849`, with consolidated summary `completed-lifecycle-20261123-220626-deafa355`. Records include publish provenance/logs, executable hashes, smoke/preview/install checks, a saved manifest, GUI-launch records and final verification; the consolidated evidence inventory contains 24 file hashes. Evidence remains local, is not independently rerun, and is not an upload bundle. Private absolute paths and configuration/backup contents are not included here.
+
+Known findings remain open: CLI publishing emitted Octokit trimming warning `IL2104`; redirected dry-run output hid an exit keypress prompt; and the CLI described a computed download hash as verified without establishing an independently trusted checksum.
+
+This validates only the recorded CLI-install/GUI-direct-Uninstall synthetic sequence. Published GUI installation, separate Restore, Windows x86, Linux lifecycle, clean-machine runtime independence, cancellation/failure/interruption and actual game/AAE compatibility remain unvalidated by this test. No release-readiness claim is made.
+
 ## Attribution and outstanding validation
 
 Commit cce592c5f9fcbfa8109379487ddf0eba1cf12384 and run 44790794258 were previously associated with the local artifact. Exact local-artifact provenance and that run association remain unverified.
