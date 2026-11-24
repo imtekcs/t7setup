@@ -71,9 +71,48 @@ The synthetic destination contained a non-executable game marker, original `sett
 
 Local evidence is retained under `Published-WinX64-20261123-215335-8c7a9849`, with consolidated summary `completed-lifecycle-20261123-220626-deafa355`. Records include publish provenance/logs, executable hashes, smoke/preview/install checks, a saved manifest, GUI-launch records and final verification; the consolidated evidence inventory contains 24 file hashes. Evidence remains local, is not independently rerun, and is not an upload bundle. Private absolute paths and configuration/backup contents are not included here.
 
-Known findings remain open: CLI publishing emitted Octokit trimming warning `IL2104`; redirected dry-run output hid an exit keypress prompt; and the CLI described a computed download hash as verified without establishing an independently trusted checksum.
+Historical findings from this earlier artifact were Octokit trimming warning `IL2104`, a hidden exit keypress prompt with redirected dry-run output, and computed-download-hash wording that implied independent verification. See the follow-up below for subsequent fixes and scoped retest results; this earlier artifact's results are unchanged.
 
 This validates only the recorded CLI-install/GUI-direct-Uninstall synthetic sequence. Published GUI installation, separate Restore, Windows x86, Linux lifecycle, clean-machine runtime independence, cancellation/failure/interruption and actual game/AAE compatibility remain unvalidated by this test. No release-readiness claim is made.
+
+## Published Windows x64 follow-up: controlled GUI Restore and untrimmed CLI
+
+On 2026-11-23, the user supplied published-application console output, GUI status reports and PowerShell inventory/hash verification for the separate synthetic trials below. These are user-executed local tests, not independently executed tests or downloaded CI-artifact validation. No patch executable or actual game launch was reported.
+
+### Controlled published GUI Install and Restore
+
+Published GUI SHA-256: `20CBAB2636D0D4EAC1A201BF2269C7F340B018F41EE1CDAF52A6F94B2E8E2E0A`. Setup checked this identity before creating the fresh synthetic destination. The baseline recorded source commit `efa642260b374225e848ad5dfbdeaad4d952c82e`; this baseline field alone is not independent build-provenance verification.
+
+- [x] The user reported exactly one successful GUI installation before selecting Restore latest backup.
+- [x] Before Restore, version 2 manifest listed 25 files, all present; exactly one backup directory matched the manifest. Only `settings.json` was overwritten/backed up; its backup matched the original while installed settings differed.
+- [x] The user reported the GUI status "Backup restored."
+- [x] After Restore, settings and retained-backup SHA-256 both matched the original: `58D543DE9A239BCCD7DCBDE705AC83181278DEBBEFBF9366EC638B04724BC793`.
+- [x] The manifest remained unchanged, all 25 manifest-listed files remained present, and a full path/type/length/SHA-256 inventory comparison matched the installed state with only the expected settings restoration. Unrelated fixture entries remained preserved.
+
+An earlier, separate trial included an accidental second installation before Restore. It is retained separately and is not counted as validation of restoring the original pre-first-install settings.
+
+Local evidence: parent record `Published-GUI-Restore-20261123-224237-a6f3ed6c`, trial `restore-retest-20261123-225316-7a38c573`, pre-Restore evidence `installed`, and final evidence `restored-20261123-225654-5ce85612`. This sequence did not include a subsequent Uninstall.
+
+### Untrimmed published CLI dry-run and actual installation
+
+Published CLI SHA-256: `6EFCC91CA732A688AE41FCA0568CB63FB78C9367570C2143118AAAACEB8E9E86`; recorded executable length: 38,156,945 bytes. The earlier publish completed with exit code 0 and no IL trimming warnings. Published `--version` reported `1.2.0`; `--version` and `--help` returned exit code 0.
+
+Both subsequent trials checked this executable hash immediately before execution. Installer output reported Windows NT `10.0.26300.0` and a 64-bit OS. Both used an explicit synthetic destination, `--repo shiversoftdev/t7patch`, `--backup`, `--yes` and `--skip-update-check`.
+
+Source/release/asset: `shiversoftdev/t7patch`, `Current`, `t7patch_2.04.Windows.Only.zip`. Both runs reported downloaded archive SHA-256 `4F1AA1AD662DDEFC55944134BF2EF5F2F11152CF5004A058BDB68EEFDBBF6A32`. This is downloaded-content identity, not verification against an independently trusted publisher checksum. The tested output described it as a downloaded archive SHA-256 rather than an independently verified download.
+
+- [x] Dry-run with `--dry-run`: release lookup, download, extraction and preview completed; plan contained 25 files and one overwrite, `settings.json`; exit code 0. Before/after destination inventories matched.
+- [x] Actual installation with `--install`: exit code 0; version 2 manifest listed 25 files, all present; exactly one backup directory matched the manifest; only `settings.json` was overwritten/backed up.
+- [x] Actual-install backup settings matched the original SHA-256 `45940BB6824D7D3687F1E002DB7B99A2D3EBDC672CC28F400EBD965D3927284E`, while installed settings differed. Original executable marker, sentinel and `players`/`zone` directories were preserved.
+- [x] The user explicitly confirmed that both commands returned to PowerShell automatically without any input. Actual installation printed a post-install menu but did not wait for a selection. The earlier hidden-keypress behavior was not reproduced for these successful argument combinations.
+
+Local evidence is under `Untrimmed-CLI-20261123-223116-9986e06e`, with trials `dry-run-20261123-225852-bf5d24fb` and `actual-install-20261123-230126-595c7bae`. Records include invocation/baseline data, destination inventories and verification results; actual installation also retained the original synthetic settings and a manifest copy. The CLI reported logs and temporary extraction outside the destination; destination preservation does not mean no machine-wide writes. Temporary cleanup was not established by these inventories.
+
+### Repository reconciliation and limits
+
+Post-test repository inspection found a clean `main` at `efa642260b374225e848ad5dfbdeaad4d952c82e`, titled `fix: disable CLI trimming for Octokit compatibility (#24)`. Its CLI project diff disables trimming and removes `TrimMode=partial`, retaining self-contained and single-file settings. A comparison of `src` between original fix commit `43231e2` and current main showed no differences. This reconciles source history; source equivalence alone does not cryptographically establish the tested executable's build provenance.
+
+These follow-ups validate only the recorded synthetic published Windows x64 sequences. They do not establish clean-machine runtime independence, published Windows x86 or Linux lifecycle behavior, both-source coverage, cancellation/failure/interruption safety, actual BO3/AAE/AAE Lite compatibility, signing, or release readiness. Unattended error-path behavior and other argument combinations remain untested here. Local evidence has not been uploaded or independently reviewed; private absolute paths and configuration/backup contents are omitted.
 
 ## Attribution and outstanding validation
 
