@@ -313,8 +313,6 @@ public class MainViewModel : ObservableObject
             await downloader.DownloadAndExtractAsync(url, extractFolder, dlProgress, status, cancellationToken);
 
             var installer = new PatchInstaller();
-            var plan = installer.Plan(extractFolder, game.Path);
-            AppendLog($"Plan: {plan.Count} files, {plan.Count(p => p.WillOverwrite)} overwrites");
 
             await Task.Run(() =>
             {
