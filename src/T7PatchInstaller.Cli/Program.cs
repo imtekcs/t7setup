@@ -244,9 +244,17 @@ catch (Exception ex)
     return 1;
 }
 
-var statusProgress = new Progress<string>(msg => Console.WriteLine($"  → {msg}"));
-var downloadProgress = new Progress<double>(pct =>
+var statusProgress = new SynchronousProgress<string>(msg =>
 {
+    if (ProgressMessages.IsLoggedSeparately(msg)) return;
+    Console.WriteLine($"  → {msg}");
+});
+var lastPct = -1;
+var downloadProgress = new SynchronousProgress<double>(pct =>
+{
+    var whole = (int)pct;
+    if (whole == lastPct) return;
+    lastPct = whole;
     Console.Write($"\r  → Downloading... {pct:F0}%   ");
     if (pct >= 100) Console.WriteLine();
 });
