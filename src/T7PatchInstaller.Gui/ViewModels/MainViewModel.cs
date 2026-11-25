@@ -175,7 +175,7 @@ public class MainViewModel : ObservableObject
 
                 if (!string.IsNullOrEmpty(_config.LastGamePath) && Directory.Exists(_config.LastGamePath))
                 {
-                    if (!found.Any(i => string.Equals(i.Path, _config.LastGamePath, StringComparison.OrdinalIgnoreCase)))
+                    if (!found.Any(i => PathKey.AreSame(i.Path, _config.LastGamePath)))
                     {
                         found.Insert(0, new GameInstall
                         {
@@ -187,7 +187,7 @@ public class MainViewModel : ObservableObject
                 }
 
                 found = found
-                    .GroupBy(i => i.Path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                    .GroupBy(i => PathKey.Normalize(i.Path),
                         StringComparer.OrdinalIgnoreCase)
                     .Select(g => g.First())
                     .ToList();
@@ -246,10 +246,11 @@ public class MainViewModel : ObservableObject
             DisplayName = "Manual"
         };
 
-        if (!Installs.Any(i => string.Equals(i.Path, path, StringComparison.OrdinalIgnoreCase)))
+        var existing = Installs.FirstOrDefault(i => PathKey.AreSame(i.Path, path));
+        if (existing is null)
             Installs.Insert(0, install);
 
-        SelectedInstall = install;
+        SelectedInstall = existing ?? install;
     }
 
     private async Task InstallAsync()
