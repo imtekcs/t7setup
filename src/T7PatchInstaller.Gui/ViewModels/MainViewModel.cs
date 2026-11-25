@@ -431,7 +431,7 @@ public class MainViewModel : ObservableObject
             var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
                 gamePath,
                 new Progress<string>(AppendProgress)));
-            StatusText = restored ? "Backup restored." : "Nothing to restore: no backup found in this game folder.";
+            StatusText = restored ? "Backup restored." : "Nothing to restore: the installer recorded no backup for this game folder.";
         }
         catch (Exception ex)
         {
