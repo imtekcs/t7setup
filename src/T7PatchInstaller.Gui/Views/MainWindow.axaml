@@ -134,8 +134,8 @@
               <WrapPanel>
                 <Button Margin="4" Content="Open game folder" AutomationProperties.Name="Open game folder" Command="{Binding OpenFolderCommand}" IsEnabled="{Binding CanPostInstall}" />
                 <Button Margin="4" Content="Launch via Steam" AutomationProperties.Name="Launch Black Ops 3 via Steam" Command="{Binding LaunchSteamCommand}" IsEnabled="{Binding CanPostInstall}" />
-                <Button Margin="4" Content="Restore latest backup" AutomationProperties.Name="Restore latest patch backup" Command="{Binding RestoreCommand}" IsEnabled="{Binding CanManageInstall}" />
-                <Button Margin="4" Content="Uninstall tracked patch" AutomationProperties.Name="Uninstall patch" Command="{Binding UninstallCommand}" IsEnabled="{Binding CanManageInstall}" />
+                <Button Margin="4" Content="Restore backed-up files" AutomationProperties.Name="Restore backed-up files" ToolTip.Tip="Copies the original files saved by the last install back into the game folder. Files the patch added stay in place. Use Uninstall to remove the patch completely." Command="{Binding RestoreCommand}" IsEnabled="{Binding CanManageInstall}" />
+                <Button Margin="4" Content="Uninstall tracked patch" AutomationProperties.Name="Uninstall patch" ToolTip.Tip="Removes every file the installer added, restores any originals it backed up, and clears the installer manifest for this game folder." Command="{Binding UninstallCommand}" IsEnabled="{Binding CanManageInstall}" />
                 <Button Margin="4" Content="Diagnostics" AutomationProperties.Name="Export diagnostics" Command="{Binding ExportDiagnosticsCommand}" IsEnabled="{Binding !IsBusy}" />
               </WrapPanel>
             </StackPanel>
