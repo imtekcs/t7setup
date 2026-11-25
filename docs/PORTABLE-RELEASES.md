@@ -12,11 +12,11 @@ Use a stable .NET 10 SDK compatible with global.json. The migration is merged, b
 
 ```bash
 dotnet --version
-dotnet build T7PatchInstaller.sln -c Release
-dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -c Release
-dotnet list T7PatchInstaller.sln package --vulnerable --include-transitive
-dotnet publish src/T7PatchInstaller.Cli -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/cli-linux-x64
-dotnet publish src/T7PatchInstaller.Gui -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/gui-linux-x64
+dotnet build T7Setup.sln -c Release
+dotnet test tests/T7Setup.Core.Tests/T7Setup.Core.Tests.csproj -c Release
+dotnet list T7Setup.sln package --vulnerable --include-transitive
+dotnet publish src/T7Setup.Cli -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/cli-linux-x64
+dotnet publish src/T7Setup.Gui -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/gui-linux-x64
 ```
 
 Repeat publishing for win-x64 and win-x86 in separate output directories. Review actionable dependency findings; dependency changes must be explicit and retested.

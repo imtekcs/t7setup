@@ -39,13 +39,13 @@ jobs:
           $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "1.2.0" }
           "VERSION=$version" >> $env:GITHUB_ENV
       - name: Restore solution
-        run: dotnet restore T7PatchInstaller.sln -p:Configuration=Release -p:Version=$env:VERSION
+        run: dotnet restore T7Setup.sln -p:Configuration=Release -p:Version=$env:VERSION
       - name: Restore tests explicitly
-        run: dotnet restore tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -p:Configuration=Release -p:Version=$env:VERSION
+        run: dotnet restore tests/T7Setup.Core.Tests/T7Setup.Core.Tests.csproj -p:Configuration=Release -p:Version=$env:VERSION
       - name: Build solution
-        run: dotnet build T7PatchInstaller.sln -c Release -p:Version=$env:VERSION
+        run: dotnet build T7Setup.sln -c Release -p:Version=$env:VERSION
       - name: Test Core
-        run: dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=core-tests.trx" --results-directory TestResults -p:Version=$env:VERSION
+        run: dotnet test tests/T7Setup.Core.Tests/T7Setup.Core.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=core-tests.trx" --results-directory TestResults -p:Version=$env:VERSION
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
@@ -54,14 +54,14 @@ jobs:
           path: TestResults/**/*.trx
           if-no-files-found: warn
       - name: Publish CLI
-        run: dotnet publish src/T7PatchInstaller.Cli/T7PatchInstaller.Cli.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/cli-${{ matrix.rid }}
+        run: dotnet publish src/T7Setup.Cli/T7Setup.Cli.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/cli-${{ matrix.rid }}
       - name: Publish GUI
-        run: dotnet publish src/T7PatchInstaller.Gui/T7PatchInstaller.Gui.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/gui-${{ matrix.rid }}
+        run: dotnet publish src/T7Setup.Gui/T7Setup.Gui.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/gui-${{ matrix.rid }}
       - name: Verify portable outputs and smoke-test CLI
         run: |
           $suffix = if ($IsWindows) { '.exe' } else { '' }
-          $cli = Join-Path "artifacts/cli-${{ matrix.rid }}" "T7PatchInstaller$suffix"
-          $gui = Join-Path "artifacts/gui-${{ matrix.rid }}" "T7PatchInstaller.Gui$suffix"
+          $cli = Join-Path "artifacts/cli-${{ matrix.rid }}" "T7Setup$suffix"
+          $gui = Join-Path "artifacts/gui-${{ matrix.rid }}" "T7Setup.Gui$suffix"
           foreach ($exe in @($cli, $gui)) {
             if (-not (Test-Path $exe -PathType Leaf)) { throw "Missing portable executable: $exe" }
           }
@@ -73,12 +73,12 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
-          Compress-Archive -Path artifacts/* -DestinationPath release/T7PatchInstaller-${{ matrix.rid }}.zip
+          Compress-Archive -Path artifacts/* -DestinationPath release/T7Setup-${{ matrix.rid }}.zip
       - name: Archive Linux executables
         if: runner.os == 'Linux'
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
-          tar -czf release/T7PatchInstaller-${{ matrix.rid }}.tar.gz -C artifacts .
+          tar -czf release/T7Setup-${{ matrix.rid }}.tar.gz -C artifacts .
           if ($LASTEXITCODE -ne 0) { throw "Archive creation failed" }
       - name: Generate final executable and archive checksums
         run: |
@@ -92,7 +92,7 @@ jobs:
       - name: Upload portable build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: T7PatchInstaller-${{ matrix.rid }}
+          name: T7Setup-${{ matrix.rid }}
           path: |
             artifacts
             release
@@ -108,7 +108,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release-artifacts
-          pattern: T7PatchInstaller-*
+          pattern: T7Setup-*
           merge-multiple: true
       - name: Publish draft portable release
         uses: softprops/action-gh-release@v3

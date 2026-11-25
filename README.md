@@ -1,4 +1,4 @@
-# T7 Patch Installer
+# T7 Setup
 
 Windows/Linux T7Patch installation utility with CLI and Avalonia GUI sharing one Core library. Existing version label: 1.2.0; this documentation change does not publish a release.
 
@@ -24,9 +24,9 @@ The compatibility-focused guided default, controlled version selection, streamli
 
 ## Source layout
 
-- src/T7PatchInstaller.Core/: shared operations and models.
-- src/T7PatchInstaller.Cli/: console interface.
-- src/T7PatchInstaller.Gui/: shared Avalonia interface.
+- src/T7Setup.Core/: shared operations and models.
+- src/T7Setup.Cli/: console interface.
+- src/T7Setup.Gui/: shared Avalonia interface.
 - tests/: automated tests; packaging/: optional packaging/signing tools.
 
 ## Building versus running
@@ -34,17 +34,17 @@ The compatibility-focused guided default, controlled version selection, streamli
 Build from source with a stable .NET 10 SDK compatible with global.json (10.0.100 baseline and latestFeature roll-forward). Published self-contained binaries do not require separately installed .NET; Linux native libraries and GUI desktop requirements still apply. Clean-machine validation remains necessary.
 
 ```bash
-dotnet restore T7PatchInstaller.sln
-dotnet build T7PatchInstaller.sln -c Release
-dotnet test tests/T7PatchInstaller.Core.Tests/T7PatchInstaller.Core.Tests.csproj -c Release
-dotnet run --project src/T7PatchInstaller.Cli -- --help
-dotnet run --project src/T7PatchInstaller.Gui
+dotnet restore T7Setup.sln
+dotnet build T7Setup.sln -c Release
+dotnet test tests/T7Setup.Core.Tests/T7Setup.Core.Tests.csproj -c Release
+dotnet run --project src/T7Setup.Cli -- --help
+dotnet run --project src/T7Setup.Gui
 ```
 
 CLI options include --path, --repo, --backup, --no-backup, --install, --yes, --dry-run, --skip-update-check, --version and --help. --yes requires --install unless --dry-run is specified. Example preview:
 
 ```bash
-dotnet run --project src/T7PatchInstaller.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
+dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
 ```
 
 ## Safe workflow
@@ -55,7 +55,7 @@ Restore and Uninstall are distinct: the reported Scroptss sandbox Restore return
 
 ## Logs and configuration
 
-Defaults: %LocalAppData%/T7PatchInstaller/ on Windows and ~/.local/share/T7PatchInstaller/ on Linux. Portable does not mean zero writes. Review diagnostic exports before sharing; do not include secrets, private configuration or backup contents.
+Defaults: %LocalAppData%/T7Setup/ on Windows and ~/.local/share/T7Setup/ on Linux. Portable does not mean zero writes. Review diagnostic exports before sharing; do not include secrets, private configuration or backup contents.
 
 ## Attribution
 
