@@ -23,22 +23,35 @@ public static class Logger
     public static void Error(string message, Exception? ex = null)
     {
         Write("ERROR", message);
-        if (ex != null)
-            Write("ERROR", ex.ToString());
+        if (ex == null)
+            return;
+
+        var friendly = NetworkErrors.Describe(ex);
+        if (friendly != null)
+        {
+            Write("ERROR", friendly);
+            Write("ERROR", ex.ToString(), fileOnly: true);
+            return;
+        }
+
+        Write("ERROR", ex.ToString());
     }
 
-    private static void Write(string level, string message)
+    private static void Write(string level, string message, bool fileOnly = false)
     {
         var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{level}] {message}";
         lock (_lock)
         {
-            // Console output (CLI)
-            if (Sink == null)
+            if (!fileOnly)
             {
-                Console.WriteLine(level == "ERROR" ? $"  ! {message}" : message);
-            }
+                // Console output (CLI)
+                if (Sink == null)
+                {
+                    Console.WriteLine(level == "ERROR" ? $"  ! {message}" : message);
+                }
 
-            Sink?.Invoke(level, message);
+                Sink?.Invoke(level, message);
+            }
 
             try
             {

@@ -342,8 +342,9 @@ public class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             Logger.Error("Install failed", ex);
-            StatusText = "Install failed. See log.";
-            ProgressText = ex.Message;
+            var friendly = NetworkErrors.Describe(ex);
+            StatusText = friendly ?? "Install failed. See log.";
+            ProgressText = friendly ?? ex.Message;
         }
         finally
         {
