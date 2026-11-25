@@ -4,12 +4,12 @@ namespace T7Setup.Core.Services;
 
 /// <summary>
 /// Checks whether a newer version of this installer exists.
-/// Configure Owner/Repo to your own GitHub repository when you publish it.
+/// Uses the project repository defined in <see cref="AppInfo"/>.
 /// </summary>
 public static class SelfUpdater
 {
-    private const string Owner = "imtekcs";
-    private const string Repo = "t7setup";
+    private const string Owner = AppInfo.RepositoryOwner;
+    private const string Repo = AppInfo.RepositoryName;
     public static string CurrentVersion =>
         typeof(SelfUpdater).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
 

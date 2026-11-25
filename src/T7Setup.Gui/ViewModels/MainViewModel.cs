@@ -50,6 +50,7 @@ public class MainViewModel : ObservableObject
         RestoreCommand = new RelayCommand(async () => await RestoreAsync(), () => CanManageInstall);
         ExportDiagnosticsCommand = new RelayCommand(ExportDiagnostics, () => !IsBusy);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => CanPostInstall);
+        OpenProjectPageCommand = new RelayCommand(OpenProjectPage, () => true);
         LaunchSteamCommand = new RelayCommand(LaunchSteam, () => CanPostInstall);
 
         Logger.Sink = (level, msg) =>
@@ -157,6 +158,7 @@ public class MainViewModel : ObservableObject
     public ICommand RestoreCommand { get; }
     public ICommand ExportDiagnosticsCommand { get; }
     public ICommand OpenFolderCommand { get; }
+    public ICommand OpenProjectPageCommand { get; }
     public ICommand LaunchSteamCommand { get; }
 
     private async Task DetectAsync()
@@ -459,6 +461,12 @@ public class MainViewModel : ObservableObject
             Logger.Error("Diagnostics export failed", ex);
             StatusText = "Diagnostics export failed. See log.";
         }
+    }
+
+    private void OpenProjectPage()
+    {
+        if (!ProjectLink.TryOpen())
+            Logger.Info("Could not open the project page: " + AppInfo.ProjectUrl);
     }
 
     private void OpenFolder()

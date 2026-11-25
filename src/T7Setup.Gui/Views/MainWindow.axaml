@@ -156,6 +156,10 @@
             </DockPanel>
           </Border>
 
+          <StackPanel Spacing="2" HorizontalAlignment="Center" Margin="0,4,0,8">
+            <TextBlock Text="T7 Setup is an independent installer. T7Patch belongs to its authors, shiversoftdev and Scroptss." TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" FontSize="12" Opacity="0.85" />
+            <Button Content="Project page on GitHub" AutomationProperties.Name="Open the T7 Setup project page" ToolTip.Tip="Opens the T7 Setup project page in your browser." Command="{Binding OpenProjectPageCommand}" HorizontalAlignment="Center" Background="Transparent" BorderThickness="0" Foreground="#B59ADD" FontSize="12" />
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </DockPanel>

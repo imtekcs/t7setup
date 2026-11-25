@@ -43,6 +43,7 @@ Console.Title = "T7 Setup";
 Console.WriteLine("========================================");
 Console.WriteLine($"   T7 Setup v{SelfUpdater.CurrentVersion} (CLI)");
 Console.WriteLine("   Cross-platform (Windows + Linux)");
+Console.WriteLine($"   {AppInfo.ProjectUrl}");
 Console.WriteLine("========================================");
 if (dryRun) Console.WriteLine("   *** DRY-RUN MODE – no files will be changed ***");
 Console.WriteLine();
@@ -432,4 +433,6 @@ static void PrintUsage()
     Console.WriteLine("  --skip-update-check      Skip the installer update check");
     Console.WriteLine("  --version, -v            Show the installer version");
     Console.WriteLine("  --help, -h               Show this help");
+    Console.WriteLine();
+    Console.WriteLine($"Project: {AppInfo.ProjectUrl}");
 }
