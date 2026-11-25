@@ -306,7 +306,7 @@ public class MainViewModel : ObservableObject
                 Dispatcher.UIThread.Post(() =>
                 {
                     ProgressText = s;
-                    AppendLog(s);
+                    AppendProgress(s);
                 });
             });
 
@@ -390,7 +390,7 @@ public class MainViewModel : ObservableObject
 
             var result = await Task.Run(() => new PatchInstaller().Uninstall(
                 game,
-                new Progress<string>(AppendLog)));
+                new Progress<string>(AppendProgress)));
             StatusText = result == 0 ? "No installer manifest found." : "Patch files removed or restored.";
             _installSucceeded = false;
         }
@@ -430,7 +430,7 @@ public class MainViewModel : ObservableObject
 
             var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
                 gamePath,
-                new Progress<string>(AppendLog)));
+                new Progress<string>(AppendProgress)));
             StatusText = restored ? "Backup restored." : "No backup found.";
         }
         catch (Exception ex)
@@ -489,6 +489,15 @@ public class MainViewModel : ObservableObject
         PathStatus = valid
             ? (hasPatch ? $"OK – existing patch: {details}" : "OK – no existing patch files")
             : $"Warning: {reason}";
+    }
+
+    private void AppendProgress(string message)
+    {
+        // Installer messages the Logger already printed would show twice in the log pane.
+        if (ProgressMessages.IsLoggedSeparately(message))
+            return;
+
+        AppendLog(message);
     }
 
     private void AppendLog(string line)
