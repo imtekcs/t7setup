@@ -391,7 +391,7 @@ public class MainViewModel : ObservableObject
             var result = await Task.Run(() => new PatchInstaller().Uninstall(
                 game,
                 new Progress<string>(AppendProgress)));
-            StatusText = result == 0 ? "No installer manifest found." : "Patch files removed or restored.";
+            StatusText = result == 0 ? "Nothing to uninstall: no installer manifest in this game folder." : "Patch files removed or restored.";
             _installSucceeded = false;
         }
         catch (Exception ex)
@@ -431,7 +431,7 @@ public class MainViewModel : ObservableObject
             var restored = await Task.Run(() => new PatchInstaller().RestoreLatestBackup(
                 gamePath,
                 new Progress<string>(AppendProgress)));
-            StatusText = restored ? "Backup restored." : "No backup found.";
+            StatusText = restored ? "Backup restored." : "Nothing to restore: no backup found in this game folder.";
         }
         catch (Exception ex)
         {
@@ -487,7 +487,7 @@ public class MainViewModel : ObservableObject
         var (valid, reason) = GameValidator.Validate(SelectedInstall.Path);
         var (hasPatch, details) = GameValidator.DetectExistingPatch(SelectedInstall.Path);
         PathStatus = valid
-            ? (hasPatch ? $"OK – existing patch: {details}" : "OK – no existing patch files")
+            ? (hasPatch ? $"OK – existing patch: {details}" : "OK – no T7 patch installed yet")
             : $"Warning: {reason}";
     }
 
