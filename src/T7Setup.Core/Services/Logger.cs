@@ -11,7 +11,7 @@ public static class Logger
     public static void Initialize()
     {
         var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            AppPaths.LocalDataRoot,
             AppPaths.DataFolderName);
         Directory.CreateDirectory(dir);
         _logPath = Path.Combine(dir, $"t7installer_{DateTime.Now:yyyyMMdd_HHmmss}.log");
