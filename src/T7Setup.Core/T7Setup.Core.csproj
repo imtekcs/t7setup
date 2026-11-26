@@ -8,6 +8,6 @@
     <Description>Shared logic for T7 Setup (CLI + GUI)</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Octokit" Version="13.0.1" />
+    <PackageReference Include="Octokit" Version="14.0.0" />
   </ItemGroup>
 </Project>
