@@ -62,3 +62,7 @@ Defaults: %LocalAppData%/T7Setup/ on Windows and ~/.local/share/T7Setup/ on Linu
 T7 Setup is an independent installer. Project page: https://github.com/imtekcs/t7setup
 
 T7Patch belongs to its respective authors, shiversoftdev and Scroptss. Existing as-is attribution is not a substitute for a formal license; license and third-party-notice review remains a release task.
+
+## License
+
+Released under the [MIT License](LICENSE).
