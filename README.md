@@ -33,6 +33,8 @@ The compatibility-focused guided default, controlled version selection, streamli
 
 Build from source with a stable .NET 10 SDK compatible with global.json (10.0.100 baseline and latestFeature roll-forward). Published self-contained binaries do not require separately installed .NET; Linux native libraries and GUI desktop requirements still apply. Clean-machine validation remains necessary.
 
+Linux GUI troubleshooting: if the GUI window does not appear on a minimal Linux install, start it from a terminal to see any error output. Install your distribution's fontconfig and OpenGL (Mesa) packages if they are missing, run `fc-cache -f` to rebuild the font cache, and start the GUI again. The GUI is verified on a native Pop!_OS 24.04 desktop and under WSLg; other desktops and minimal systems have not been tested.
+
 ```bash
 dotnet restore T7Setup.sln
 dotnet build T7Setup.sln -c Release
