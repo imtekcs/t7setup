@@ -1,0 +1,52 @@
+T7 Setup (portable build)
+=========================
+
+T7 Setup installs and manages the T7Patch files for Call of Duty: Black Ops III.
+It downloads the latest release from a patch source on GitHub, shows what it
+plans to change, and copies the files into your game folder.
+
+What is in this archive
+-----------------------
+- cli-<platform>/T7Setup(.exe)       command-line installer
+- gui-<platform>/T7Setup.Gui(.exe)   graphical installer
+- README.txt                         this file
+
+Everything is a single self-contained executable. There is nothing to install
+and no .NET runtime is needed.
+
+Using the GUI
+-------------
+1. Run T7Setup.Gui.
+2. Detect your game or browse to the Black Ops III folder.
+3. Pick a patch source and choose whether to create a backup.
+4. Use Dry run first if you want to see the plan without changing any files.
+5. Press Install.
+
+Using the CLI
+-------------
+  T7Setup --path "<game folder>" --dry-run --yes
+  T7Setup --version
+
+Run without --yes to be asked before anything is changed. The source prompt
+defaults to the source you used last, which is marked (preferred).
+
+Patch sources
+-------------
+Two sources are offered: Scroptss/T7Patch and shiversoftdev/t7patch. T7 Setup
+downloads from them at install time. They are separate projects and are not
+included in this archive.
+
+Where things are kept
+---------------------
+- Settings (Windows): %LocalAppData%\T7Setup\config.json
+- Backups: folders whose names start with T7Patch_Backup_
+- Install record: T7PatchInstaller.install.json, which lets an install be
+  checked and removed later
+
+Verifying your download
+-----------------------
+The release also contains SHA256SUMS-<platform>.txt. Compare the hash of the
+archive you downloaded against the matching line.
+
+T7 Setup is an unofficial helper and is not affiliated with Activision or the
+authors of the patches it installs.
