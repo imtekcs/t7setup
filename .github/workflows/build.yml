@@ -59,6 +59,8 @@ jobs:
         run: dotnet publish src/T7Setup.Gui/T7Setup.Gui.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/gui-${{ matrix.rid }}
       - name: Add portable README
         run: Copy-Item packaging/README-portable.txt artifacts/README.txt
+      - name: Add third-party notices
+        run: Copy-Item packaging/THIRD-PARTY-NOTICES.txt artifacts/THIRD-PARTY-NOTICES.txt
       - name: Verify portable outputs and smoke-test CLI
         run: |
           $suffix = if ($IsWindows) { '.exe' } else { '' }
