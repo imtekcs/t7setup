@@ -124,5 +124,5 @@ jobs:
             Portable, self-contained CLI and GUI builds for Windows and Linux.
             No application installer or separately installed .NET runtime is required.
             Linux GUI use needs a desktop session plus libx11-6, libice6, libsm6 and libfontconfig1 (usually preinstalled on desktop distributions; WSL 2 and minimal installs need them added). The Linux command-line build does not need them.
-            CI-produced Windows executables are unsigned. Maintainers must complete the signing and validation checklist before publishing this draft.
+            The Windows executables are unsigned, so Windows SmartScreen may show a warning on first run. Verify downloads against the SHA256SUMS file for your platform.
           generate_release_notes: true
