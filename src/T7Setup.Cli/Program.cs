@@ -247,7 +247,7 @@ catch (Exception ex)
 
 var statusProgress = new SynchronousProgress<string>(msg =>
 {
-    if (ProgressMessages.IsLoggedSeparately(msg)) return;
+    if (string.IsNullOrEmpty(msg) || ProgressMessages.IsLoggedSeparately(msg)) return;
     Console.WriteLine($"  → {msg}");
 });
 var lastPct = -1;
@@ -343,7 +343,7 @@ if (!dryRun)
     }
     else
     {
-        PatchInstaller.PrintLinuxLaunchHelp();
+        Console.WriteLine("Next steps (Linux): use the Steam launch options printed above.");
     }
 
     Console.WriteLine();

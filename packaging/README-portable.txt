@@ -14,6 +14,16 @@ What is in this archive
 Everything is a single self-contained executable. There is nothing to install
 and no .NET runtime is needed.
 
+Linux GUI requirements
+----------------------
+The graphical installer needs a desktop session and these system libraries:
+libx11-6, libice6, libsm6 and libfontconfig1. Desktop distributions usually
+have them already. Minimal installs and WSL 2 may not. On Debian or Ubuntu:
+
+  sudo apt install libx11-6 libice6 libsm6 libfontconfig1
+
+The command-line installer does not need them.
+
 Using the GUI
 -------------
 1. Run T7Setup.Gui.
