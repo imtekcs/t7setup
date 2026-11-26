@@ -10,4 +10,9 @@
   <ItemGroup>
     <PackageReference Include="Octokit" Version="14.0.0" />
   </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
 </Project>
