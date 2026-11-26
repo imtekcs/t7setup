@@ -1,3 +1,4 @@
+using System.Reflection;
 using Octokit;
 
 namespace T7Setup.Core.Services;
@@ -10,14 +11,68 @@ public static class SelfUpdater
 {
     private const string Owner = AppInfo.RepositoryOwner;
     private const string Repo = AppInfo.RepositoryName;
-    public static string CurrentVersion =>
-        typeof(SelfUpdater).Assembly.GetName().Version?.ToString(3) ?? "1.2.0";
+    private const string FallbackVersion = "1.2.0";
+
+    public static string CurrentVersion
+    {
+        get
+        {
+            var assembly = typeof(SelfUpdater).Assembly;
+            var informational = assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            return FormatVersion(informational, assembly.GetName().Version);
+        }
+    }
+
+    /// <summary>
+    /// Returns the informational version without build metadata (the part after '+'),
+    /// keeping any pre-release suffix such as -dev.gabc1234. Falls back to the
+    /// three-part assembly version.
+    /// </summary>
+    public static string FormatVersion(string? informationalVersion, Version? assemblyVersion)
+    {
+        if (!string.IsNullOrWhiteSpace(informationalVersion))
+        {
+            var text = informationalVersion.Trim();
+            var plus = text.IndexOf('+');
+            if (plus >= 0)
+                text = text[..plus];
+            if (text.Length > 0)
+                return text;
+        }
+
+        return assemblyVersion?.ToString(3) ?? FallbackVersion;
+    }
+
+    /// <summary>
+    /// Parses the numeric part of a version, ignoring any pre-release or build suffix.
+    /// </summary>
+    public static Version? ParseNumericVersion(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var text = value.Trim();
+        var end = text.IndexOfAny(new[] { '-', '+' });
+        if (end >= 0)
+            text = text[..end];
+
+        return Version.TryParse(text, out var parsed) ? parsed : null;
+    }
 
     public sealed record UpdateInfo(string CurrentVersion, string LatestVersion, string ReleaseUrl)
     {
-        public bool IsAvailable => Version.TryParse(LatestVersion, out var latest) &&
-                                   Version.TryParse(CurrentVersion, out var current) &&
-                                   latest > current;
+        public bool IsAvailable
+        {
+            get
+            {
+                if (!Version.TryParse(LatestVersion, out var latest))
+                    return false;
+
+                var current = ParseNumericVersion(CurrentVersion);
+                return current is not null && latest > current;
+            }
+        }
     }
 
     public static async Task<UpdateInfo?> GetLatestAsync(CancellationToken cancellationToken = default)
