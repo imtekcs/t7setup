@@ -179,10 +179,12 @@ Console.WriteLine($"Selected: {selected}");
 Console.WriteLine();
 
 var repos = PatchRepo.KnownRepos;
+var preferredRepoIndex = PatchRepoSelection.IndexOfPreferred(repos, config.PreferredRepo);
+var defaultRepoIndex = Math.Max(0, preferredRepoIndex);
 Console.WriteLine("Available patch sources:");
 for (int i = 0; i < repos.Count; i++)
 {
-    var marker = repos[i].FullName == config.PreferredRepo ? " (preferred)" : "";
+    var marker = i == preferredRepoIndex ? " (preferred)" : "";
     Console.WriteLine($"  [{i + 1}] {repos[i].DisplayName}{marker}");
 }
 PatchRepo? chosenRepo;
@@ -199,11 +201,9 @@ if (!string.IsNullOrWhiteSpace(requestedRepo))
 }
 else
 {
-    Console.Write($"Select source [1-{repos.Count}] (default 1): ");
+    Console.Write($"Select source [1-{repos.Count}] (default {defaultRepoIndex + 1}): ");
     var repoInput = Console.ReadLine()?.Trim();
-    int repoIndex = 0;
-    if (!string.IsNullOrEmpty(repoInput) && int.TryParse(repoInput, out var ri) && ri >= 1 && ri <= repos.Count)
-        repoIndex = ri - 1;
+    int repoIndex = PatchRepoSelection.ParseSelection(repoInput, repos.Count, defaultRepoIndex);
     chosenRepo = repos[repoIndex];
 }
 if (chosenRepo is null)
