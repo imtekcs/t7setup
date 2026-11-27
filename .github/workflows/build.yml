@@ -48,11 +48,13 @@ jobs:
         run: dotnet test tests/T7Setup.Core.Tests/T7Setup.Core.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFileName=core-tests.trx" --results-directory TestResults -p:Version=$env:VERSION
       - name: Upload test results
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.rid }}
           path: TestResults/**/*.trx
           if-no-files-found: warn
+          retention-days: 1
       - name: Publish CLI
         run: dotnet publish src/T7Setup.Cli/T7Setup.Cli.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:Version=$env:VERSION -o artifacts/cli-${{ matrix.rid }}
       - name: Publish GUI
@@ -94,6 +96,7 @@ jobs:
           }
           $lines | Set-Content -Encoding ascii release/SHA256SUMS-${{ matrix.rid }}.txt
       - name: Upload portable build artifacts
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v7
         with:
           name: T7Setup-${{ matrix.rid }}
@@ -101,6 +104,7 @@ jobs:
             artifacts
             release
           if-no-files-found: error
+          retention-days: 1
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
