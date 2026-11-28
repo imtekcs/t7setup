@@ -11,8 +11,30 @@ permissions:
   contents: read
 
 jobs:
+  create-release:
+    name: Create draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create draft portable release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          body: |
+            Portable, self-contained CLI and GUI builds for Windows and Linux.
+            No application installer or separately installed .NET runtime is required.
+            Linux GUI use needs a desktop session plus libx11-6, libice6, libsm6 and libfontconfig1 (usually preinstalled on desktop distributions; WSL 2 and minimal installs need them added). The Linux command-line build does not need them.
+            The Windows executables are unsigned, so Windows SmartScreen may show a warning on first run. Verify downloads against the SHA256SUMS file for your platform.
+          generate_release_notes: true
+
   build:
     name: Build (${{ matrix.rid }})
+    needs: create-release
+    if: ${{ !cancelled() && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped') }}
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -95,38 +117,10 @@ jobs:
             "$hash  $relative"
           }
           $lines | Set-Content -Encoding ascii release/SHA256SUMS-${{ matrix.rid }}.txt
-      - name: Upload portable build artifacts
+      - name: Attach files to draft release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v7
-        with:
-          name: T7Setup-${{ matrix.rid }}
-          path: |
-            artifacts
-            release
-          if-no-files-found: error
-          retention-days: 1
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: release-artifacts
-          pattern: T7Setup-*
-          merge-multiple: true
-      - name: Publish draft portable release
         uses: softprops/action-gh-release@v3
         with:
-          files: release-artifacts/release/*
+          files: release/*
           fail_on_unmatched_files: true
           draft: true
-          body: |
-            Portable, self-contained CLI and GUI builds for Windows and Linux.
-            No application installer or separately installed .NET runtime is required.
-            Linux GUI use needs a desktop session plus libx11-6, libice6, libsm6 and libfontconfig1 (usually preinstalled on desktop distributions; WSL 2 and minimal installs need them added). The Linux command-line build does not need them.
-            The Windows executables are unsigned, so Windows SmartScreen may show a warning on first run. Verify downloads against the SHA256SUMS file for your platform.
-          generate_release_notes: true
