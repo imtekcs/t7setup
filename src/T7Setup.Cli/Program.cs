@@ -358,14 +358,14 @@ if (!dryRun)
         Console.WriteLine("Next steps (Linux): use the Steam launch options printed above.");
     }
 
-    Console.WriteLine();
-    Console.WriteLine("Post-install actions:");
-    Console.WriteLine("  [1] Open game folder");
-    Console.WriteLine("  [2] Launch Black Ops 3 via Steam");
-    Console.WriteLine("  [3] Open game folder, then launch via Steam");
-    Console.WriteLine("  [4] Exit");
-    if (!assumeYes)
+    if (UnattendedPolicy.ShouldShowPostInstallMenu(assumeYes))
     {
+        Console.WriteLine();
+        Console.WriteLine("Post-install actions:");
+        Console.WriteLine("  [1] Open game folder");
+        Console.WriteLine("  [2] Launch Black Ops 3 via Steam");
+        Console.WriteLine("  [3] Open game folder, then launch via Steam");
+        Console.WriteLine("  [4] Exit");
         Console.Write("Choose: ");
         var action = Console.ReadLine()?.Trim();
         switch (action)
