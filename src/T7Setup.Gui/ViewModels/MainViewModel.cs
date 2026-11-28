@@ -173,6 +173,7 @@ public class MainViewModel : ObservableObject
             {
                 var found = new List<GameInstall>();
                 found.AddRange(SteamPathFinder.FindInstalls());
+                found.AddRange(MicrosoftStorePathFinder.FindInstalls());
 
                 if (!string.IsNullOrEmpty(_config.LastGamePath) && Directory.Exists(_config.LastGamePath))
                 {
