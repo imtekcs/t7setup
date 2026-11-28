@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>T7Setup.Core</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.2</Version>
     <Description>Shared logic for T7 Setup (CLI + GUI)</Description>
   </PropertyGroup>
   <ItemGroup>
