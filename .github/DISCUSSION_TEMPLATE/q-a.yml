@@ -1,0 +1,24 @@
+body:
+  - type: markdown
+    attributes:
+      value: Ask your question here. Please do not paste passwords, tokens or private files.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: T7 Setup version
+      placeholder: "1.2.4"
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - Other

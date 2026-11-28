@@ -1,0 +1,8 @@
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Describe what you would like and why it would help.
+    validations:
+      required: true
