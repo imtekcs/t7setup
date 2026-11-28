@@ -6,11 +6,11 @@ See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md), [portable re
 
 ## Completed foundations
 
-GitHub merge metadata was reviewed; historical test claims below are attributed PR records, not fresh execution.
+GitHub merge metadata was reviewed; historical test claims below are attributed PR records, not fresh execution. PR and run numbers refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository.
 
-- [x] [PR #12](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/12) merged: scoped rollback safety, retained recovery data and five regression cases. PR records successful run 44787177028 and earlier owner-reported Windows/.NET 8 build with 14 tests.
-- [x] [PR #16](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/16) merged into migration branch: Linux payload-root normalization and four regression tests. PR records both-source previews and 18 tests.
-- [x] [PR #13](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/13) merged into main: .NET 10, portable CLI/GUI, Windows x64/x86 and Linux x64 CI. PR records successful run 44789707532; release skipped.
+- [x] PR #12 merged: scoped rollback safety, retained recovery data and five regression cases. PR records successful run 44787177028 and earlier owner-reported Windows/.NET 8 build with 14 tests.
+- [x] PR #16 merged into migration branch: Linux payload-root normalization and four regression tests. PR records both-source previews and 18 tests.
+- [x] PR #13 merged into main: .NET 10, portable CLI/GUI, Windows x64/x86 and Linux x64 CI. PR records successful run 44789707532; release skipped.
 - [x] User-reported Scroptss synthetic install/backup/Restore/Uninstall recorded in VALIDATION.md.
 
 Completed foundations do not close separate safety or game-compatibility gaps.

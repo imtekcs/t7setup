@@ -4,9 +4,11 @@ Updated 2026-11-23. User reports, repository metadata and fresh execution are di
 
 ## Repository observations
 
-PRs [#12](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/12) and [#13](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/13) are merged into main. [#16](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/pull/16) merged into the migration branch before integration. Their descriptions record historical tests as summarized in ROADMAP.md; those logs were not independently rerun here. global.json selects SDK 10.0.100 with latestFeature roll-forward and no prerelease.
+PR and run numbers refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository.
 
-For documentation commit c4f5f2514d26a8dac344878df3358fa1501d8e26, [run 44910893355](https://github.com/imtekcs/COD-BO3-T7-PATCH-INSTALLER/actions/runs/44910893355) returned successful Linux x64, Windows x64 and Windows x86 checks; release skipped. Later commits require their own check review. This does not prove interactive GUI use or an x86 test-process architecture.
+PRs #12 and #13 are merged into main. #16 merged into the migration branch before integration. Their descriptions record historical tests as summarized in ROADMAP.md; those logs were not independently rerun here. global.json selects SDK 10.0.100 with latestFeature roll-forward and no prerelease.
+
+For documentation commit c4f5f2514d26a8dac344878df3358fa1501d8e26, run 44910893355 returned successful Linux x64, Windows x64 and Windows x86 checks; release skipped. Later commits require their own check review. This does not prove interactive GUI use or an x86 test-process architecture.
 
 ## User-reported Linux sandbox results
 
