@@ -11,7 +11,7 @@ public class AppConfig
 
     private static string ConfigPath =>
         Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            AppPaths.LocalDataRoot,
             AppPaths.DataFolderName,
             "config.json");
 

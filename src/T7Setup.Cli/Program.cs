@@ -199,6 +199,11 @@ if (!string.IsNullOrWhiteSpace(requestedRepo))
         return 1;
     }
 }
+else if (assumeYes)
+{
+    chosenRepo = repos[defaultRepoIndex];
+    Console.WriteLine($"Using patch source: {chosenRepo.DisplayName}");
+}
 else
 {
     Console.Write($"Select source [1-{repos.Count}] (default {defaultRepoIndex + 1}): ");
