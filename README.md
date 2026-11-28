@@ -36,7 +36,7 @@ The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` a
 
 ## Features
 
-The application provides game discovery (Steam and Epic paths), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch, open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
+The application provides game discovery (Steam paths), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch, open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
 
 Planned work, not yet implemented: a compatibility-focused guided default, controlled version selection, a streamlined GUI and improved operation summaries. A latest release is not automatically validated for AAE.
 

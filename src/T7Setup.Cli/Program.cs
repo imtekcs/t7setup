@@ -92,9 +92,6 @@ if (requestedPath is null)
     try { installs.AddRange(SteamPathFinder.FindInstalls()); }
     catch (Exception ex) { Logger.Warn($"Steam detection error: {ex.Message}"); }
 
-    try { installs.AddRange(EpicPathFinder.FindInstalls()); }
-    catch (Exception ex) { Logger.Warn($"Epic detection error: {ex.Message}"); }
-
     if (!string.IsNullOrEmpty(config.LastGamePath) && Directory.Exists(config.LastGamePath))
     {
         if (!installs.Any(i => string.Equals(i.Path, config.LastGamePath, StringComparison.OrdinalIgnoreCase)))
