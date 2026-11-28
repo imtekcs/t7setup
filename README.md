@@ -43,7 +43,7 @@ dotnet run --project src/T7Setup.Cli -- --help
 dotnet run --project src/T7Setup.Gui
 ```
 
-CLI options include --path, --repo, --backup, --no-backup, --install, --yes, --dry-run, --skip-update-check, --version and --help. --yes requires --install unless --dry-run is specified. Example preview:
+CLI options include --path, --repo, --backup, --no-backup, --install, --force, --yes, --dry-run, --skip-update-check, --version and --help. --yes requires --install unless --dry-run is specified. Example preview:
 
 ```bash
 dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run

@@ -7,6 +7,7 @@ bool dryRun = args.Any(a => a is "--dry-run" or "-n");
 bool skipUpdateCheck = args.Any(a => a is "--skip-update-check");
 bool assumeYes = args.Any(a => a is "--yes" or "-y");
 bool installRequested = args.Any(a => a == "--install");
+bool forceInvalidPath = args.Any(a => a == "--force");
 if (args.Any(a => a == "--backup") && args.Any(a => a == "--no-backup"))
 {
     Console.Error.WriteLine("--backup and --no-backup cannot be used together.");
@@ -159,8 +160,14 @@ Console.WriteLine();
 Console.WriteLine($"Validation: {reason}");
 if (!isValid)
 {
+    if (UnattendedPolicy.ShouldRefuseInvalidFolder(assumeYes, forceInvalidPath, dryRun))
+    {
+        Logger.Error("Refusing to install: the folder failed Black Ops 3 validation. Re-run with --force to install anyway.");
+        return 1;
+    }
     Console.Write("This does not look like a BO3 folder. Continue anyway? (y/N): ");
     var cont = assumeYes ? "y" : Console.ReadLine()?.Trim().ToLowerInvariant();
+    if (assumeYes) Console.WriteLine("y (--force)");
     if (cont is not ("y" or "yes"))
     {
         Logger.Info("User aborted after failed validation.");
@@ -434,6 +441,7 @@ static void PrintUsage()
     Console.WriteLine("  --no-backup              Do not create backups");
     Console.WriteLine("  --yes, -y                Skip confirmation prompts");
     Console.WriteLine("  --install                Required with --yes for a real installation");
+    Console.WriteLine("  --force                  With --yes, install even if the folder fails validation");
     Console.WriteLine("  --dry-run, -n            Preview changes without modifying files");
     Console.WriteLine("  --skip-update-check      Skip the installer update check");
     Console.WriteLine("  --version, -v            Show the installer version");
