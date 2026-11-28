@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share a setup
+    url: https://github.com/imtekcs/t7setup/discussions/categories/q-a
+    about: For usage questions and troubleshooting help, use Discussions.
+  - name: Compatibility notes
+    url: https://github.com/imtekcs/t7setup/blob/main/docs/COMPATIBILITY.md
+    about: Check what has been tested before reporting a compatibility problem.

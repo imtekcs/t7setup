@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in T7 Setup is not working
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please search existing issues first. Do not paste passwords, tokens or private files.
+  - type: input
+    id: version
+    attributes:
+      label: T7 Setup version
+      description: Output of `T7Setup --version`, or the version shown in the GUI.
+      placeholder: "1.2.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options:
+        - CLI
+        - GUI
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Game platform
+      options:
+        - Steam
+        - Epic
+        - Other or manual path
+  - type: input
+    id: source
+    attributes:
+      label: Patch source
+      description: Which patch repository you selected, if relevant.
+      placeholder: Scroptss/T7Patch
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the exact message or behaviour you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ...
+        2. Select ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: "Logs are in %LocalAppData%\\T7Setup\\ on Windows and ~/.local/share/T7Setup/ on Linux. Review them before sharing and remove private paths or names."
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I removed private information from anything I pasted.
+          required: true
