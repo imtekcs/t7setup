@@ -110,11 +110,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Archive creation failed" }
       - name: Generate final executable and archive checksums
         run: |
-          $paths = @(Get-ChildItem artifacts -Recurse -File | Sort-Object FullName) + @(Get-ChildItem release -File | Sort-Object FullName)
-          $lines = foreach ($file in $paths) {
+          $lines = @()
+          foreach ($file in @(Get-ChildItem release -File | Sort-Object Name)) {
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            $relative = [IO.Path]::GetRelativePath($PWD.Path, $file.FullName).Replace('\', '/')
-            "$hash  $relative"
+            $lines += "$hash  $($file.Name)"
+          }
+          $root = (Resolve-Path artifacts).Path
+          foreach ($file in @(Get-ChildItem artifacts -Recurse -File | Sort-Object FullName)) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $relative = [IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
+            $lines += "$hash  $relative"
           }
           $lines | Set-Content -Encoding ascii release/SHA256SUMS-${{ matrix.rid }}.txt
       - name: Attach files to draft release
