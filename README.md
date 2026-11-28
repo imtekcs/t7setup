@@ -1,12 +1,30 @@
 # T7 Setup
 
-Windows/Linux T7Patch installation utility with CLI and Avalonia GUI sharing one Core library. Existing version label: 1.2.0; this documentation change does not publish a release.
+A Windows and Linux utility that installs T7Patch for Call of Duty: Black Ops III (BO3). It has a command-line interface (CLI) and an Avalonia graphical interface (GUI), both built on one shared Core library.
 
 ## Purpose and boundaries
 
-Help players who are uncomfortable managing patch files understand and complete a safe BO3 patch-installation workflow. The intended use case includes All Around Enhancement (AAE), AAE Lite and Steam Workshop Zombies content. Actual compatibility with a specific game build, patch, mod and map must be established by tests; it is not guaranteed here.
+T7 Setup helps players who are uncomfortable managing patch files complete a safe patch installation. The intended use case includes All Around Enhancement (AAE), AAE Lite and Steam Workshop Zombies content. Compatibility with a specific game build, patch, mod and map must be established by testing; this project does not guarantee it.
 
-Installing T7Patch is not the same as rolling back the official game build or installing another client. No community T8 patch is part of this project. Do not describe this utility as a proven AAE fix or game rollback tool.
+Installing T7Patch is not the same as rolling back the official game build or installing another client. No community T8 patch is part of this project. Do not describe this utility as a proven AAE fix or a game rollback tool.
+
+## Download
+
+Portable, self-contained builds for Windows x64, Windows x86 and Linux x64 are on the [Releases page](https://github.com/imtekcs/t7setup/releases). No installer and no separately installed .NET runtime are needed. The Windows executables are unsigned, so Windows SmartScreen may show a warning on first run.
+
+Each release includes a `SHA256SUMS-<platform>.txt` file. Find the line that ends with your archive name and compare its hash with the hash of your download:
+
+```powershell
+Get-FileHash .\T7Setup-win-x64.zip -Algorithm SHA256
+```
+
+```bash
+sha256sum T7Setup-linux-x64.tar.gz
+```
+
+A matching hash shows that the download is intact. It does not prove who published it, because the checksum file comes from the same release.
+
+The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` and `libfontconfig1` libraries. Desktop distributions usually have them. The Linux command-line build does not need them.
 
 ## Documentation
 
@@ -16,22 +34,23 @@ Installing T7Patch is not the same as rolling back the official game build or in
 - [Portable builds and releases](docs/PORTABLE-RELEASES.md)
 - [Cleanup audit](docs/CLEANUP-AUDIT.md)
 
-## Existing functionality
+## Features
 
-The existing application provides game discovery (Steam and Epic paths), manual destination selection, multiple patch sources, latest-release download selection, previews/dry runs, optional backups, an installation manifest, Restore/Uninstall, progress/logs, remembered preferences, retry/resume downloads, temporary cleanup and redacted diagnostic export. GUI helpers include Steam status/launch, open-folder and Linux launch guidance. These are existing capability descriptions, not proof of every platform or failure case.
+The application provides game discovery (Steam and Epic paths), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch, open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
 
-The compatibility-focused guided default, controlled version selection, streamlined GUI and improved operation summaries are planned work, not implemented by this PR. A latest release is not automatically validated for AAE.
+Planned work, not yet implemented: a compatibility-focused guided default, controlled version selection, a streamlined GUI and improved operation summaries. A latest release is not automatically validated for AAE.
 
 ## Source layout
 
-- src/T7Setup.Core/: shared operations and models.
-- src/T7Setup.Cli/: console interface.
-- src/T7Setup.Gui/: shared Avalonia interface.
-- tests/: automated tests; packaging/: optional packaging/signing tools.
+- `src/T7Setup.Core/`: shared operations and models.
+- `src/T7Setup.Cli/`: console interface.
+- `src/T7Setup.Gui/`: shared Avalonia interface.
+- `tests/`: automated tests.
+- `packaging/`: optional packaging and signing tools.
 
-## Building versus running
+## Building from source
 
-Build from source with a stable .NET 10 SDK compatible with global.json (10.0.100 baseline and latestFeature roll-forward). Published self-contained binaries do not require separately installed .NET; Linux native libraries and GUI desktop requirements still apply. Clean-machine validation remains necessary.
+Build with a stable .NET 10 SDK compatible with `global.json` (10.0.100 baseline, `latestFeature` roll-forward). Published self-contained binaries do not need a separately installed .NET; Linux native libraries and GUI desktop requirements still apply. Clean-machine validation is still outstanding.
 
 Linux GUI troubleshooting: if the GUI window does not appear on a minimal Linux install, start it from a terminal to see any error output. Install your distribution's fontconfig and OpenGL (Mesa) packages if they are missing, run `fc-cache -f` to rebuild the font cache, and start the GUI again. The GUI is verified on a native Pop!_OS 24.04 desktop and under WSLg; other desktops and minimal systems have not been tested.
 
@@ -43,7 +62,7 @@ dotnet run --project src/T7Setup.Cli -- --help
 dotnet run --project src/T7Setup.Gui
 ```
 
-CLI options include --path, --repo, --backup, --no-backup, --install, --force, --yes, --dry-run, --skip-update-check, --version and --help. --yes requires --install unless --dry-run is specified. Example preview:
+CLI options include `--path`, `--repo`, `--backup`, `--no-backup`, `--install`, `--force`, `--yes`, `--dry-run`, `--skip-update-check`, `--version` and `--help`. `--yes` requires `--install` unless `--dry-run` is specified. With `--yes`, a folder that fails BO3 validation is refused unless `--force` is also given. Example preview:
 
 ```bash
 dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
@@ -51,19 +70,19 @@ dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scrop
 
 ## Safe workflow
 
-Find or browse to BO3, confirm the full destination, understand the selected source/release, preview changes, enable an appropriate backup, then explicitly approve installation. See the compatibility document before making AAE assumptions. Never deliberately fault-test a live game or disable security software as a standard workaround.
+Find or browse to BO3, confirm the full destination, understand the selected source and release, preview the changes, enable an appropriate backup, then explicitly approve the installation. See the compatibility document before making AAE assumptions. Never deliberately fault-test a live game or disable security software as a standard workaround.
 
-Restore and Uninstall are distinct: the reported Scroptss sandbox Restore returned original configuration while retaining DLLs/manifest; subsequent Uninstall removed installed DLLs/manifest and preserved the original configuration. Other combinations require testing. Scoped rollback work is merged, but manifest trust, ownership, protected-file enforcement, concurrent operations and crash recovery remain separate review findings. Successful file installation is not proof that a mod works in the game.
+Restore and Uninstall are distinct. In the reported Scroptss sandbox test, Restore returned the original configuration while keeping the DLLs and manifest; a later Uninstall removed the installed DLLs and manifest and kept the original configuration. Other combinations still need testing. Rollback is scoped to the files recorded in the installation manifest. Manifest trust, ownership, protected-file enforcement, concurrent operations and crash recovery remain open review items. Successful file installation is not proof that a mod works in the game.
 
 ## Logs and configuration
 
-Defaults: %LocalAppData%/T7Setup/ on Windows and ~/.local/share/T7Setup/ on Linux. Portable does not mean zero writes. Review diagnostic exports before sharing; do not include secrets, private configuration or backup contents.
+Defaults: `%LocalAppData%/T7Setup/` on Windows and `~/.local/share/T7Setup/` on Linux. Portable does not mean zero writes. Review diagnostic exports before sharing, and do not include secrets, private configuration or backup contents.
 
 ## Attribution
 
-T7 Setup is an independent installer. Project page: https://github.com/imtekcs/t7setup
+T7 Setup is an independent installer. Project page: <https://github.com/imtekcs/t7setup>
 
-T7Patch belongs to its respective authors, shiversoftdev and Scroptss. T7 Setup does not include or redistribute T7Patch; it downloads the patch release you choose when you run it. Notices for the third-party libraries bundled in the portable builds are in THIRD-PARTY-NOTICES.txt inside each archive and in [packaging/THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt).
+T7Patch belongs to its respective authors, shiversoftdev and Scroptss. T7 Setup does not include or redistribute T7Patch; it downloads the patch release you choose when you run it. Notices for the third-party libraries bundled in the portable builds are in `THIRD-PARTY-NOTICES.txt` inside each archive and in [packaging/THIRD-PARTY-NOTICES.txt](packaging/THIRD-PARTY-NOTICES.txt).
 
 ## License
 
