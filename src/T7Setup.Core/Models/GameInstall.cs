@@ -3,7 +3,6 @@ namespace T7Setup.Core.Models;
 public enum InstallType
 {
     Steam,
-    Epic,
     Native,
     Unknown
 }
@@ -19,7 +18,6 @@ public class GameInstall
         var typeStr = Type switch
         {
             InstallType.Steam => "Steam",
-            InstallType.Epic => "Epic Games",
             InstallType.Native => "Native / Other",
             _ => "Unknown"
         };

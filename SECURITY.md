@@ -23,7 +23,7 @@ In scope: the T7 Setup CLI and GUI, its release builds and its release workflow,
 
 Out of scope:
 - T7Patch itself. T7 Setup downloads the patch release you choose and does not include it. Report patch problems to the patch authors.
-- The game, Steam, Epic or your operating system.
+- The game, Steam or your operating system.
 
 ## Verifying downloads
 

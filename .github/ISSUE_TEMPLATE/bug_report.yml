@@ -41,7 +41,6 @@ body:
       label: Game platform
       options:
         - Steam
-        - Epic
         - Other or manual path
   - type: input
     id: source
