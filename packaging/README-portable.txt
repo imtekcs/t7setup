@@ -49,14 +49,21 @@ included in this archive.
 Where things are kept
 ---------------------
 - Settings (Windows): %LocalAppData%\T7Setup\config.json
+- Settings (Linux): ~/.local/share/T7Setup/config.json
 - Backups: folders whose names start with T7Patch_Backup_
 - Install record: T7PatchInstaller.install.json, which lets an install be
   checked and removed later
 
 Verifying your download
 -----------------------
-The release also contains SHA256SUMS-<platform>.txt. Compare the hash of the
-archive you downloaded against the matching line.
+The release also contains SHA256SUMS-<platform>.txt. Find the line that ends
+with the name of the archive you downloaded and compare its hash with yours:
+
+  Windows (PowerShell):  Get-FileHash .\T7Setup-win-x64.zip -Algorithm SHA256
+  Linux:                 sha256sum T7Setup-linux-x64.tar.gz
+
+A matching hash shows the download is intact. It does not prove who published
+it.
 
 T7 Setup is an unofficial helper and is not affiliated with Activision or the
 authors of the patches it installs.
