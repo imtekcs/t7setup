@@ -22,4 +22,12 @@ public class UnattendedPolicyTests
     [InlineData(false, true)]
     public void DoesNotRefuse_WhenInteractive(bool force, bool dryRun)
         => Assert.False(UnattendedPolicy.ShouldRefuseInvalidFolder(assumeYes: false, force: force, dryRun: dryRun));
+
+    [Fact]
+    public void HidesPostInstallMenu_WhenYes()
+        => Assert.False(UnattendedPolicy.ShouldShowPostInstallMenu(assumeYes: true));
+
+    [Fact]
+    public void ShowsPostInstallMenu_WhenInteractive()
+        => Assert.True(UnattendedPolicy.ShouldShowPostInstallMenu(assumeYes: false));
 }
