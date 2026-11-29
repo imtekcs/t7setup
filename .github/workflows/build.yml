@@ -28,7 +28,8 @@ jobs:
             $match = [regex]::Match((Get-Content $project -Raw), '<Version>([^<]+)</Version>')
             if (-not $match.Success) { throw "No <Version> found in $project" }
             if ($match.Groups[1].Value -ne $tag) { throw "Tag v$tag does not match $project version $($match.Groups[1].Value). Merge the version bump before tagging." }
-          }      - name: Create draft portable release
+          }
+      - name: Create draft portable release
         uses: softprops/action-gh-release@v3
         with:
           draft: true
