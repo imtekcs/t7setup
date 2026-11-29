@@ -8,6 +8,7 @@ public static class MicrosoftStorePathFinder
 {
     private const string Bo3Exe = "BlackOps3.exe";
     private const string DefaultGamesFolder = "XboxGames";
+    private static readonly char[] InvalidNameChars = ['\\', '/', ':', '*', '?', '"', '<', '>', '|', '\0']; 
 
     public static List<GameInstall> FindInstalls()
     {
@@ -96,7 +97,7 @@ public static class MicrosoftStorePathFinder
             text = text[..end];
 
         text = text.Trim().Trim('\\', '/');
-        if (text.Length == 0 || text.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        if (text.Length == 0 || text.IndexOfAny(InvalidNameChars) >= 0)
             return null;
         return text;
     }
