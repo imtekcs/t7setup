@@ -13,6 +13,7 @@ An official BO3 update changes the game build. A community T7Patch release is se
 | Not recorded | Scroptss v3.09; exact artifact provenance pending | Not tested | Synthetic destination, no map | Pop!_OS x64 | File lifecycle reported; game not launched | See VALIDATION.md; November 2026 |
 | To establish | To establish | AAE, version to record | Representative map to record | Windows | Untested | Pending |
 | To establish | To establish | AAE Lite, version to record | Representative map to record | Linux/Proton version to record | Untested | Pending |
+| To establish | To establish | Not tested | None | Windows, Microsoft Store (Xbox app) install | Detection untested on a real Store install; patch compatibility unknown | Pending |
 
 The platform rows are examples of outstanding coverage, not a restriction that AAE only needs Windows or Lite only needs Linux. Validate both intended mods on every claimed game platform. Map-specific results must not be generalized to all Workshop content.
 
