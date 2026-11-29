@@ -4,7 +4,8 @@ public enum InstallType
 {
     Steam,
     Native,
-    Unknown
+    Unknown,
+    MicrosoftStore
 }
 
 public class GameInstall
@@ -18,6 +19,7 @@ public class GameInstall
         var typeStr = Type switch
         {
             InstallType.Steam => "Steam",
+            InstallType.MicrosoftStore => "Microsoft Store",
             InstallType.Native => "Native / Other",
             _ => "Unknown"
         };
