@@ -1,6 +1,6 @@
 # Focused roadmap
 
-Updated 2026-11-23. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
+Updated 2026-11-29. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
 
 See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md) and [portable releases](PORTABLE-RELEASES.md).
 
@@ -67,4 +67,4 @@ Dedicated servers, hosting/SteamCMD/services, Quadlets, Docker/Podman products, 
 
 ## Maintenance rules
 
-Every completed change needs PR/commit and relevant evidence. Distinguish implementation, merge, CI, manual testing and release. Keep useful tests/packaging, avoid duplicate status documents/issues, and require exact-path approval before deletion. Contributor/security/templates/automation work is a separate small follow-up, not feature expansion.
+Every completed change needs PR/commit and relevant evidence. Distinguish implementation, merge, CI, manual testing and release. Keep useful tests/packaging, avoid duplicate status documents/issues, and require exact-path approval before deletion. Issue forms, a PR template, Dependabot and CodeQL are in place; further contributor, security or automation work is a separate small follow-up, not feature expansion.

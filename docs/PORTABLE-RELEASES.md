@@ -4,7 +4,7 @@ See [README](../README.md), [roadmap](ROADMAP.md), [validation](VALIDATION.md) a
 
 ## Distribution contract
 
-The project keeps C#, Avalonia, the shared Core library and portable, self-contained single-file Windows x64/x86 and Linux x64 builds of the CLI and GUI. Users do not install .NET separately or run a setup program. The existing Inno Setup assets are optional legacy tooling, not the default CI distribution. A portable build still uses game files, user state and logs, temporary storage and possibly native bundle extraction. Linux native and desktop requirements apply.
+The project keeps C#, Avalonia, the shared Core library and portable, self-contained single-file Windows x64/x86 and Linux x64 builds of the CLI and GUI. Users do not install .NET separately or run a setup program. A portable build still uses game files, user state and logs, temporary storage and possibly native bundle extraction. Linux native and desktop requirements apply.
 
 ## Build and publish
 
