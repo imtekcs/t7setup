@@ -36,7 +36,7 @@ The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` a
 
 ## Features
 
-The application provides game discovery (Steam paths), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch, open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
+The application provides game discovery (Steam paths, plus experimental Microsoft Store detection on Windows), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch, open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
 
 Planned work, not yet implemented: a compatibility-focused guided default, controlled version selection, a streamlined GUI and improved operation summaries. A latest release is not automatically validated for AAE.
 
@@ -68,6 +68,11 @@ CLI options include `--path`, `--repo`, `--backup`, `--no-backup`, `--install`, 
 dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
 ```
 
+## Microsoft Store installs (experimental)
+
+On Windows, T7 Setup also looks for Black Ops III installed through the Microsoft Store (Xbox app). It checks the `XboxGames` folder on each fixed drive and the folder named by a drive's `.GamingRoot` file. A folder is listed only if it contains `BlackOps3.exe`.
+
+This detection is experimental. It has not been tested on a real Store install, and nobody has confirmed that T7Patch works on the Store edition. If nothing is found, use `--path` or browse to the folder manually. Launch the game from the Xbox app, not Steam.
 ## Safe workflow
 
 Find or browse to BO3, confirm the full destination, understand the selected source and release, preview the changes, enable an appropriate backup, then explicitly approve the installation. See the compatibility document before making AAE assumptions. Never deliberately fault-test a live game or disable security software as a standard workaround.
