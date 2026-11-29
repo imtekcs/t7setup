@@ -18,7 +18,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Create draft portable release
+      - uses: actions/checkout@v7
+      - name: Verify tag matches project versions
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME.TrimStart('v')
+          $projects = @('src/T7Setup.Core/T7Setup.Core.csproj', 'src/T7Setup.Cli/T7Setup.Cli.csproj', 'src/T7Setup.Gui/T7Setup.Gui.csproj')
+          foreach ($project in $projects) {
+            $match = [regex]::Match((Get-Content $project -Raw), '<Version>([^<]+)</Version>')
+            if (-not $match.Success) { throw "No <Version> found in $project" }
+            if ($match.Groups[1].Value -ne $tag) { throw "Tag v$tag does not match $project version $($match.Groups[1].Value). Merge the version bump before tagging." }
+          }      - name: Create draft portable release
         uses: softprops/action-gh-release@v3
         with:
           draft: true
@@ -129,3 +139,21 @@ jobs:
           files: release/*
           fail_on_unmatched_files: true
           draft: true
+
+  verify-release:
+    name: Verify draft release
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check draft has all assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $json = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --json isDraft,assets | ConvertFrom-Json
+          $count = @($json.assets).Count
+          if ($count -ne 6) { throw "Draft has $count assets, expected 6. Do not publish." }
+          Write-Host "Draft $env:GITHUB_REF_NAME has all 6 assets. Ready to publish."
