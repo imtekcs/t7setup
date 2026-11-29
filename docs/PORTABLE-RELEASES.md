@@ -8,7 +8,7 @@ The project keeps C#, Avalonia, the shared Core library and portable, self-conta
 
 ## Build and publish
 
-Use a stable .NET 10 SDK compatible with `global.json`. The migration to .NET 10 is merged, but dependency, clean-machine and interactive compatibility still need validation. Earlier .NET 8 tests alone do not validate .NET 10.
+Use a stable .NET 10 SDK compatible with `global.json`. The migration to .NET 10 is merged and has been validated. Dependency review and clean-machine runtime checks are still open.
 
 ```bash
 dotnet --version
