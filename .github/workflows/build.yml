@@ -58,7 +58,7 @@ jobs:
         run: dotnet --info
       - name: Set release version
         run: |
-          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "1.2.5-dev.g$($env:GITHUB_SHA.Substring(0, 7))" }
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "1.2.7-dev.g$($env:GITHUB_SHA.Substring(0, 7))" }
           "VERSION=$version" >> $env:GITHUB_ENV
       - name: Restore solution
         run: dotnet restore T7Setup.sln -p:Configuration=Release -p:Version=$env:VERSION
