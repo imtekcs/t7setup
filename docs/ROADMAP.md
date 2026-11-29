@@ -2,7 +2,7 @@
 
 Updated 2026-11-23. Supersedes the earlier broad feature plan. Goal: an understandable, safe, recoverable BO3 patch-installation workflow for nontechnical players, with AAE/AAE Lite Workshop Zombies compatibility treated as a testable target, not a guarantee.
 
-See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md), [portable releases](PORTABLE-RELEASES.md) and [cleanup](CLEANUP-AUDIT.md).
+See [compatibility](COMPATIBILITY.md), [validation](VALIDATION.md) and [portable releases](PORTABLE-RELEASES.md).
 
 ## Completed foundations
 

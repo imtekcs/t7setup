@@ -32,7 +32,6 @@ The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` a
 - [Compatibility and test matrix](docs/COMPATIBILITY.md)
 - [Validation evidence](docs/VALIDATION.md)
 - [Portable builds and releases](docs/PORTABLE-RELEASES.md)
-- [Cleanup audit](docs/CLEANUP-AUDIT.md)
 
 ## Features
 

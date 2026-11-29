@@ -12,7 +12,7 @@ body:
     attributes:
       label: T7 Setup version
       description: Output of `T7Setup --version`, or the version shown in the GUI.
-      placeholder: "1.2.4"
+      placeholder: "1.2.7"
     validations:
       required: true
   - type: dropdown
@@ -41,6 +41,7 @@ body:
       label: Game platform
       options:
         - Steam
+        - Microsoft Store (experimental)
         - Other or manual path
   - type: input
     id: source
