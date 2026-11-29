@@ -51,7 +51,7 @@ public class MainViewModel : ObservableObject
         ExportDiagnosticsCommand = new RelayCommand(ExportDiagnostics, () => !IsBusy);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => CanPostInstall);
         OpenProjectPageCommand = new RelayCommand(OpenProjectPage, () => true);
-        LaunchSteamCommand = new RelayCommand(LaunchSteam, () => CanPostInstall);
+        LaunchSteamCommand = new RelayCommand(LaunchSteam, () => CanLaunchSteam);
 
         Logger.Sink = (level, msg) =>
         {
@@ -147,6 +147,7 @@ public class MainViewModel : ObservableObject
 
     public bool CanInstall => !IsBusy && SelectedInstall != null && SelectedRepo != null;
     public bool CanPostInstall => !IsBusy && _installSucceeded && SelectedInstall != null;
+    public bool CanLaunchSteam => CanPostInstall && SelectedInstall?.Type != InstallType.MicrosoftStore;
     public bool CanCancel => IsBusy && _installCancellation != null;
     public bool CanManageInstall => !IsBusy && SelectedInstall != null;
 
@@ -328,6 +329,8 @@ public class MainViewModel : ObservableObject
                 _config.CreateBackupByDefault = backup;
                 _config.Save();
                 _installSucceeded = true;
+                if (game.Type == InstallType.MicrosoftStore)
+                    AppendLog("Microsoft Store install: launch Black Ops 3 from the Xbox app.");
             }
 
             Progress = 100;
@@ -516,6 +519,7 @@ public class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanInstall));
         OnPropertyChanged(nameof(CanPostInstall));
+        OnPropertyChanged(nameof(CanLaunchSteam));
         OnPropertyChanged(nameof(CanCancel));
         OnPropertyChanged(nameof(CanManageInstall));
         (DetectCommand as RelayCommand)?.RaiseCanExecuteChanged();
