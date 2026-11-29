@@ -68,7 +68,7 @@ bool steamRunning = SteamHelper.IsSteamRunning();
 Console.WriteLine(steamRunning
     ? "Steam client: running"
     : "Steam client: not detected (you can still install)");
-if (!steamRunning && !assumeYes)
+if (!steamRunning && !assumeYes && SteamPathFinder.FindInstalls().Count > 0)
 {
     Console.Write("Steam does not appear to be running. Continue anyway? (Y/n): ");
     var steamCont = Console.ReadLine()?.Trim().ToLowerInvariant();
@@ -349,7 +349,7 @@ if (!dryRun)
     {
         Console.WriteLine("Next steps (Windows):");
         Console.WriteLine("  1. Run the T7 patch executable from the game folder.");
-        Console.WriteLine("  2. Then launch Black Ops 3 through Steam.");
+        Console.WriteLine(selected.Type == InstallType.MicrosoftStore ? "  2. Then launch Black Ops 3 from the Xbox app." : "  2. Then launch Black Ops 3 through Steam.");
         Console.WriteLine("  3. (Recommended) Set a network password for private matches.");
     }
     else
@@ -357,7 +357,7 @@ if (!dryRun)
         Console.WriteLine("Next steps (Linux): use the Steam launch options printed above.");
     }
 
-    if (UnattendedPolicy.ShouldShowPostInstallMenu(assumeYes))
+    if (UnattendedPolicy.ShouldShowPostInstallMenu(assumeYes) && selected.Type != InstallType.MicrosoftStore)
     {
         Console.WriteLine();
         Console.WriteLine("Post-install actions:");
