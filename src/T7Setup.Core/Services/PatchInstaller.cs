@@ -48,8 +48,11 @@ public class PatchInstaller
         var overwrites = plan.Where(p => p.WillOverwrite).ToList();
         progress?.Report($"Files to install: {plan.Count} ({overwrites.Count} will overwrite existing files)");
 
+        var hasExistingInstall = File.Exists(Path.Combine(gameRoot, ManifestFileName));
         if (dryRun)
         {
+            if (hasExistingInstall)
+                progress?.Report("[DRY-RUN] Warning: this folder already has a T7 Setup install record. A real install would be refused until the tracked patch is uninstalled.");
             progress?.Report("[DRY-RUN] No files will be changed.");
             foreach (var f in plan)
             {
@@ -58,6 +61,15 @@ public class PatchInstaller
             }
             return;
         }
+
+        if (hasExistingInstall)
+            throw new InvalidOperationException(
+                "This game folder already has a T7 Setup install record (T7PatchInstaller.install.json). " +
+                "Uninstall the tracked patch first, which restores any backed-up originals, then install again. " +
+                "Installing over it would record already-patched files as the originals. " +
+                "If Uninstall reports nothing to uninstall, the record is unreadable: check it, then move it out of the game folder.");
+
+        EnsureNoLinksBelow(gameRoot, plan.Select(file => file.DestPath));
 
         cancellationToken.ThrowIfCancellationRequested();
         string? backupRoot = null;
@@ -156,6 +168,7 @@ public class PatchInstaller
             }
 
             cleanupRollback = true;
+            RemoveBackupFolderIfEmpty(backupRoot);
             ReportRecovery("Installation rolled back after a failure.", progress);
             throw;
         }
@@ -172,6 +185,44 @@ public class PatchInstaller
                 {
                     ReportRecovery($"Could not clean rollback data at '{rollbackRoot}': {ex.Message}", progress);
                 }
+            }
+        }
+    }
+
+    private static void RemoveBackupFolderIfEmpty(string? backupRoot)
+    {
+        try
+        {
+            if (backupRoot != null && Directory.Exists(backupRoot) &&
+                !Directory.EnumerateFileSystemEntries(backupRoot).Any())
+                Directory.Delete(backupRoot);
+        }
+        catch
+        {
+            // An empty leftover folder is harmless; never mask the install failure.
+        }
+    }
+
+    // Only components below the game folder are checked, so a symlinked
+    // Steam library or game folder itself is still allowed.
+    private static void EnsureNoLinksBelow(string gameRoot, IEnumerable<string> destinations)
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameRoot));
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        foreach (var destination in destinations)
+        {
+            var current = Path.GetFullPath(destination);
+            while (current.Length > root.Length && current.StartsWith(root, comparison))
+            {
+                FileSystemInfo info = Directory.Exists(current)
+                    ? new DirectoryInfo(current)
+                    : new FileInfo(current);
+                if (info.LinkTarget is not null)
+                    throw new InvalidDataException(
+                        $"Install path contains a link or reparse point: '{current}'. No changes made.");
+                current = Path.GetDirectoryName(current)!;
             }
         }
     }

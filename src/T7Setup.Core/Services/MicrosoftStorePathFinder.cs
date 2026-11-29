@@ -59,7 +59,10 @@ public static class MicrosoftStorePathFinder
                         : File.Exists(Path.Combine(title, Bo3Exe)) ? title
                         : null;
                     if (gamePath is null)
+                    {
+                        Logger.Warn($"Possible Microsoft Store Black Ops 3 folder without {Bo3Exe}: {title}");
                         continue;
+                    }
 
                     if (results.Any(r => string.Equals(r.Path, gamePath, StringComparison.OrdinalIgnoreCase)))
                         continue;

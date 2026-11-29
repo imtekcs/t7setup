@@ -11,7 +11,7 @@ public static class SelfUpdater
 {
     private const string Owner = AppInfo.RepositoryOwner;
     private const string Repo = AppInfo.RepositoryName;
-    private const string FallbackVersion = "1.2.0";
+    private const string FallbackVersion = "unknown";
 
     public static string CurrentVersion
     {

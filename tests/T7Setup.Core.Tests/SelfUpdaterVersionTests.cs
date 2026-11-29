@@ -32,7 +32,7 @@ public class SelfUpdaterVersionTests
     [Fact]
     public void FormatVersion_FallsBackToDefaultWhenNothingIsAvailable()
     {
-        Assert.Equal("1.2.0", SelfUpdater.FormatVersion(null, null));
+        Assert.Equal("unknown", SelfUpdater.FormatVersion(null, null));
     }
 
     [Theory]
