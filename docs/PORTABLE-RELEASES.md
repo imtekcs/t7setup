@@ -48,6 +48,6 @@ Repeat for x86 if it is released. Verify the timestamped SHA-256 Authenticode re
 
 ## Release workflow
 
-Pushing a version tag starts the Build workflow. A first job creates a draft release. Each platform job then attaches its archive and checksum file directly to that draft, so the workflow does not use Actions artifact storage. The workflow never publishes a release.
+Before tagging, bump the version in the Core, CLI and GUI project files and in the dev version string in `.github/workflows/build.yml`, merge that change, and tag the merged commit. Pushing a version tag starts the Build workflow. A first job fails the run if the tag does not match the project versions; otherwise it creates a draft release. Each platform job then attaches its archive and checksum file directly to that draft, so the workflow does not use Actions artifact storage. A final Verify draft release job fails unless the draft has all six assets (three archives and three checksum files). The workflow never publishes a release.
 
 Before publishing, verify the workflow result, replace the unsigned Windows artifacts and checksums if they are signed, complete the manual validation, inspect the release contents and explicitly approve publication. Merging documentation is not release approval. Remaining safety, game compatibility, clean-machine, Windows interactive, signing and publication gates are tracked separately.

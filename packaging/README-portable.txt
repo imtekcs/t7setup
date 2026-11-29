@@ -32,6 +32,10 @@ Using the GUI
 4. Use Dry run first if you want to see the plan without changing any files.
 5. Press Install.
 
+Microsoft Store installs (experimental): the GUI can list a Store copy of
+Black Ops III, but this is untested on a real Store install. The Launch via
+Steam button is turned off for it. Start the game from the Xbox app.
+
 Using the CLI
 -------------
   T7Setup --path "<game folder>" --dry-run --yes
