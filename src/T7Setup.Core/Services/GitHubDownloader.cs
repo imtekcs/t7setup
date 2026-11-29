@@ -9,6 +9,10 @@ namespace T7Setup.Core.Services;
 
 public class GitHubDownloader
 {
+    private const long MaxArchiveBytes = 200L * 1024 * 1024;
+    private const long MaxExtractedBytes = 1024L * 1024 * 1024;
+    private const int MaxArchiveEntries = 5000;
+
     private readonly GitHubClient _client;
 
     public GitHubDownloader()
@@ -43,7 +47,7 @@ public class GitHubDownloader
                 a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
         }
 
-        asset ??= release.Assets.FirstOrDefault(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+        asset ??= release.Assets.FirstOrDefault(a => IsFallbackZip(a.Name, isWindows));
 
         if (asset is null)
             throw new InvalidOperationException($"No suitable .zip asset found in {repo.FullName} release {release.TagName}.");
@@ -68,6 +72,9 @@ public class GitHubDownloader
         IProgress<string>? status = null,
         CancellationToken cancellationToken = default)
     {
+        if (!IsTrustedReleaseDownloadUrl(downloadUrl))
+            throw new InvalidOperationException($"Release asset URL is not trusted: {downloadUrl}");
+
         Directory.CreateDirectory(destinationFolder);
 
         status?.Report("Downloading patch...");
@@ -92,6 +99,10 @@ public class GitHubDownloader
         {
             var destinationRoot = Path.GetFullPath(destinationFolder)
                 .TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (archive.Entries.Count > MaxArchiveEntries)
+                throw new InvalidDataException($"The archive has more than {MaxArchiveEntries} entries.");
+            if (archive.Entries.Sum(e => e.Length) > MaxExtractedBytes)
+                throw new InvalidDataException($"The archive would extract to more than {MaxExtractedBytes / (1024 * 1024)} MB.");
             foreach (var entry in archive.Entries)
             {
                 if (string.IsNullOrEmpty(entry.Name) && entry.FullName.EndsWith("/"))
@@ -172,6 +183,8 @@ public class GitHubDownloader
 
                     var total = response.Content.Headers.ContentRange?.Length
                                ?? ((response.Content.Headers.ContentLength ?? -1L) + downloaded);
+                    if (total > MaxArchiveBytes)
+                        throw new InvalidDataException($"The download is larger than the {MaxArchiveBytes / (1024 * 1024)} MB limit.");
                     await using var remote = await response.Content.ReadAsStreamAsync(cancellationToken);
                     await using (var local = new FileStream(
                         tempPath,
@@ -185,6 +198,8 @@ public class GitHubDownloader
                         {
                             await local.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                             downloaded += read;
+                            if (downloaded > MaxArchiveBytes)
+                                throw new InvalidDataException($"The download is larger than the {MaxArchiveBytes / (1024 * 1024)} MB limit.");
                             if (total > 0)
                                 progress?.Report(downloaded * 100.0 / total);
                         }
@@ -216,6 +231,22 @@ public class GitHubDownloader
                 Logger.Warn($"Could not clean partial download: {ex.Message}");
             }
         }
+    }
+
+    internal static bool IsTrustedReleaseDownloadUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttps &&
+        string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) &&
+        uri.AbsolutePath.Contains("/releases/download/", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool IsFallbackZip(string name, bool isWindows)
+    {
+        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var otherPlatform = isWindows
+            ? new[] { "linux", "steamdeck" }
+            : new[] { "windows", "win32", "win64" };
+        return !otherPlatform.Any(token => name.Contains(token, StringComparison.OrdinalIgnoreCase));
     }
 
     internal static string GetSafeDestinationPath(
