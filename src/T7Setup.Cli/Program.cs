@@ -8,6 +8,8 @@ bool skipUpdateCheck = args.Any(a => a is "--skip-update-check");
 bool assumeYes = args.Any(a => a is "--yes" or "-y");
 bool installRequested = args.Any(a => a == "--install");
 bool forceInvalidPath = args.Any(a => a == "--force");
+bool uninstallRequested = args.Any(a => a == "--uninstall");
+bool restoreRequested = args.Any(a => a == "--restore");
 if (args.Any(a => a == "--backup") && args.Any(a => a == "--no-backup"))
 {
     Console.Error.WriteLine("--backup and --no-backup cannot be used together.");
@@ -31,7 +33,17 @@ if (args.Any(a => a is "--version" or "-v"))
     Console.WriteLine(SelfUpdater.CurrentVersion);
     return 0;
 }
-if (assumeYes && !dryRun && !installRequested)
+if ((uninstallRequested ? 1 : 0) + (restoreRequested ? 1 : 0) + (installRequested ? 1 : 0) > 1)
+{
+    Console.Error.WriteLine("--install, --uninstall and --restore cannot be combined.");
+    return 2;
+}
+if ((uninstallRequested || restoreRequested) && dryRun)
+{
+    Console.Error.WriteLine("--dry-run is not supported with --uninstall or --restore.");
+    return 2;
+}
+if (assumeYes && !dryRun && !installRequested && !uninstallRequested && !restoreRequested)
 {
     Console.Error.WriteLine("Unattended installation requires --install.");
     return 2;
@@ -68,7 +80,7 @@ bool steamRunning = SteamHelper.IsSteamRunning();
 Console.WriteLine(steamRunning
     ? "Steam client: running"
     : "Steam client: not detected (you can still install)");
-if (!steamRunning && !assumeYes && SteamPathFinder.FindInstalls().Count > 0)
+if (!steamRunning && !assumeYes && !uninstallRequested && !restoreRequested && SteamPathFinder.FindInstalls().Count > 0)
 {
     Console.Write("Steam does not appear to be running. Continue anyway? (Y/n): ");
     var steamCont = Console.ReadLine()?.Trim().ToLowerInvariant();
@@ -183,6 +195,54 @@ else
 Console.WriteLine();
 Console.WriteLine($"Selected: {selected}");
 Console.WriteLine();
+
+if (uninstallRequested || restoreRequested)
+{
+    var recoveryInstaller = new PatchInstaller();
+    var recoveryProgress = new SynchronousProgress<string>(msg =>
+    {
+        if (string.IsNullOrEmpty(msg) || ProgressMessages.IsLoggedSeparately(msg)) return;
+        Console.WriteLine($"  → {msg}");
+    });
+    var actionText = uninstallRequested ? "Uninstall the tracked patch" : "Restore the latest backup";
+    if (!assumeYes)
+    {
+        Console.Write($"{actionText} in {selected.Path}? (y/N): ");
+        var answer = Console.ReadLine()?.Trim().ToLowerInvariant();
+        if (answer is not ("y" or "yes"))
+        {
+            Logger.Info("User cancelled before recovery.");
+            return 0;
+        }
+    }
+
+    try
+    {
+        if (uninstallRequested)
+        {
+            var tracked = recoveryInstaller.Uninstall(selected, recoveryProgress);
+            Console.WriteLine(tracked == 0
+                ? "Nothing to uninstall: no install record in this game folder."
+                : "Uninstall finished.");
+        }
+        else
+        {
+            var restored = recoveryInstaller.RestoreLatestBackup(selected.Path, recoveryProgress);
+            Console.WriteLine(restored
+                ? "Backup restored."
+                : "Nothing to restore: the installer recorded no backup for this game folder.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Logger.Error(uninstallRequested ? "Uninstall failed" : "Restore failed", ex);
+        Console.WriteLine($"Log file: {Logger.LogPath}");
+        return 1;
+    }
+
+    Console.WriteLine($"Log file: {Logger.LogPath}");
+    return 0;
+}
 
 var repos = PatchRepo.KnownRepos;
 var preferredRepoIndex = PatchRepoSelection.IndexOfPreferred(repos, config.PreferredRepo);
@@ -440,6 +500,8 @@ static void PrintUsage()
     Console.WriteLine("  --no-backup              Do not create backups");
     Console.WriteLine("  --yes, -y                Skip confirmation prompts");
     Console.WriteLine("  --install                Required with --yes for a real installation");
+    Console.WriteLine("  --uninstall              Remove the tracked patch and restore backed-up originals");
+    Console.WriteLine("  --restore                Restore the latest backup; keep patch files and the record");
     Console.WriteLine("  --force                  With --yes, install even if the folder fails validation");
     Console.WriteLine("  --dry-run, -n            Preview changes without modifying files");
     Console.WriteLine("  --skip-update-check      Skip the installer update check");

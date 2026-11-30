@@ -65,7 +65,7 @@ public class PatchInstaller
         if (hasExistingInstall)
             throw new ExistingInstallException(
                 "This game folder already has a T7 Setup install record (T7PatchInstaller.install.json). " +
-                "Uninstall the tracked patch first with the GUI Uninstall button, which restores any backed-up originals, then install again. " +
+                "Uninstall the tracked patch first (T7Setup --uninstall or the GUI Uninstall button), which restores any backed-up originals, then install again. " +
                 "Installing over it would record already-patched files as the originals. " +
                 "If Uninstall reports nothing to uninstall, the record is unreadable: check it, then move it out of the game folder.");
 
