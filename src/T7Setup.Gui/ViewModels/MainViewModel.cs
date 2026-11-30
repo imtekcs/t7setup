@@ -343,6 +343,12 @@ public class MainViewModel : ObservableObject
             ProgressText = StatusText;
             AppendLog("Installation cancelled by user.");
         }
+        catch (ExistingInstallException ex)
+        {
+            Logger.Warn(ex.Message);
+            StatusText = "This folder already has an install record. Uninstall first, then install again.";
+            ProgressText = StatusText;
+        }
         catch (Exception ex)
         {
             Logger.Error("Install failed", ex);

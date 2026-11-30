@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ideas are welcome. See the roadmap in the docs folder first. This project installs T7Patch; it does not provide game rollbacks or other clients.
+        Ideas are welcome. See the [roadmap](https://github.com/imtekcs/t7setup/blob/main/docs/ROADMAP.md) first. This project installs T7Patch; it does not provide game rollbacks or other clients.
   - type: textarea
     id: problem
     attributes:

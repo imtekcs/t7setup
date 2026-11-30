@@ -15,7 +15,7 @@ Updated 2026-11-21. No file deletion is authorized by this documentation change.
 | packaging/ | Retain pending exact reference/distribution review; optional does not mean obsolete. |
 | .github/dependabot.yml and workflows/ | Retain; do not duplicate or rewrite working automation for this docs PR. |
 
-No tracked file is currently proven safe to delete. Do not create a separate PROJECT-STATUS.md: concise history belongs in roadmap/validation. Dedicated-server/container/export-suite ideas are deferred planning, not evidence of existing files to remove.
+Approved deletion: `packaging/T7Setup.iss` was removed on 2026-11-29 with maintainer approval (PR #42); it was stale (version 1.2.0) and nothing in the build, workflows or docs used it. No other tracked file is currently proven safe to delete. Do not create a separate PROJECT-STATUS.md: concise history belongs in roadmap/validation. Dedicated-server/container/export-suite ideas are deferred planning, not evidence of existing files to remove.
 
 ## Before any future deletion
 
