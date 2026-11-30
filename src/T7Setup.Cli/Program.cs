@@ -244,6 +244,12 @@ if (uninstallRequested || restoreRequested)
     return 0;
 }
 
+if (!dryRun && PatchInstaller.HasInstallRecord(selected.Path))
+{
+    Logger.Error("This game folder already has a T7 Setup install record. Run T7Setup --uninstall on it first (or use Uninstall in the GUI), then install again.");
+    return 1;
+}
+
 var repos = PatchRepo.KnownRepos;
 var preferredRepoIndex = PatchRepoSelection.IndexOfPreferred(repos, config.PreferredRepo);
 var defaultRepoIndex = Math.Max(0, preferredRepoIndex);
@@ -377,6 +383,12 @@ Console.WriteLine(dryRun ? "Dry-run preview:" : "Installing...");
 try
 {
     installer.Install(selected, extractFolder, createBackup, dryRun, statusProgress);
+}
+catch (ExistingInstallException ex)
+{
+    Logger.Error(ex.Message);
+    Console.WriteLine($"Log file: {Logger.LogPath}");
+    return 1;
 }
 catch (Exception ex)
 {
