@@ -28,7 +28,7 @@ public sealed class InstallSafetyTests : IDisposable
         var manifestBefore = File.ReadAllText(ManifestPath);
         File.WriteAllText(Path.Combine(Source, "existing.txt"), "patched again");
 
-        Assert.Throws<InvalidOperationException>(() => installer.Install(Game, Source, true, false));
+        Assert.Throws<ExistingInstallException>(() => installer.Install(Game, Source, true, false));
 
         Assert.Equal("patched", File.ReadAllText(existing));
         Assert.Equal(manifestBefore, File.ReadAllText(ManifestPath));

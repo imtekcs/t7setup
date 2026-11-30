@@ -35,7 +35,7 @@ The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` a
 
 ## Features
 
-The application provides game discovery (Steam paths, plus experimental Microsoft Store detection on Windows), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch (Steam installs only), open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
+The application provides game discovery (Steam paths, plus experimental Microsoft Store detection on Windows), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall (GUI only), progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch (Steam installs only), open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
 
 Planned work, not yet implemented: a compatibility-focused guided default, controlled version selection, a streamlined GUI and improved operation summaries. A latest release is not automatically validated for AAE.
 
@@ -45,7 +45,7 @@ Planned work, not yet implemented: a compatibility-focused guided default, contr
 - `src/T7Setup.Cli/`: console interface.
 - `src/T7Setup.Gui/`: shared Avalonia interface.
 - `tests/`: automated tests.
-- `packaging/`: optional packaging and signing tools.
+- `packaging/`: portable README, third-party notices and the Windows signing script.
 
 ## Building from source
 
@@ -69,7 +69,7 @@ dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scrop
 
 ## Microsoft Store installs (experimental)
 
-On Windows, T7 Setup also looks for Black Ops III installed through the Microsoft Store (Xbox app). It checks the `XboxGames` folder on each fixed drive and the folder named by a drive's `.GamingRoot` file. A folder is listed only if it contains `BlackOps3.exe`.
+On Windows, T7 Setup also looks for Black Ops III installed through the Microsoft Store (Xbox app). It checks the `XboxGames` folder on each fixed drive and the folder named by a drive's `.GamingRoot` file. A folder is listed only if its name looks like Black Ops III and it contains `BlackOps3.exe`, directly or in a `Content` subfolder. If a Black Ops III-looking folder has no `BlackOps3.exe`, the log notes it, which helps when reporting a problem.
 
 This detection is experimental. It has not been tested on a real Store install, and nobody has confirmed that T7Patch works on the Store edition. If nothing is found, use `--path` or browse to the folder manually. Launch the game from the Xbox app, not Steam.
 
@@ -78,6 +78,12 @@ This detection is experimental. It has not been tested on a real Store install, 
 Find or browse to BO3, confirm the full destination, understand the selected source and release, preview the changes, enable an appropriate backup, then explicitly approve the installation. See the compatibility document before making AAE assumptions. Never deliberately fault-test a live game or disable security software as a standard workaround.
 
 Restore and Uninstall are distinct. In the reported Scroptss sandbox test, Restore returned the original configuration while keeping the DLLs and manifest; a later Uninstall removed the installed DLLs and manifest and kept the original configuration. Other combinations still need testing. Rollback is scoped to the files recorded in the installation manifest. Manifest trust, ownership, protected-file enforcement, concurrent operations and crash recovery remain open review items. Successful file installation is not proof that a mod works in the game.
+
+## Updating or removing a patch
+
+T7 Setup keeps one install record (`T7PatchInstaller.install.json`) in the game folder. While that record exists, a new install there is refused, because installing over it would save the already-patched files as the originals and break recovery. To switch patch source or update to a newer release, run Uninstall first, then install again. Uninstall restores backed-up original files, removes the files T7 Setup added and deletes the record. Backup folders are kept.
+
+Uninstall and Restore are available in the GUI only; the CLI cannot uninstall yet, but the GUI works on the same folder and record. A dry run in a folder that already has a record shows a warning instead of failing. If an install is refused but Uninstall reports nothing to uninstall, the record is unreadable: check it, then move it out of the game folder.
 
 ## Logs and configuration
 

@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: T7 Setup version
-      placeholder: "1.2.4"
+      placeholder: "1.2.7"
   - type: dropdown
     id: os
     attributes:

@@ -31,6 +31,8 @@ Using the GUI
 3. Pick a patch source and choose whether to create a backup.
 4. Use Dry run first if you want to see the plan without changing any files.
 5. Press Install.
+   If the game folder already has an install record, Install is refused.
+   Use Uninstall first, then install again.
 
 Microsoft Store installs (experimental): the GUI can list a Store copy of
 Black Ops III, but this is untested on a real Store install. The Launch via
@@ -44,6 +46,21 @@ Using the CLI
 Run without --yes to be asked before anything is changed. The source prompt
 defaults to the source you used last, which is marked (preferred).
 
+Updating or removing a patch
+----------------------------
+T7 Setup keeps one install record per game folder. While that record
+exists, a new install there is refused, because installing over it would
+save the already-patched files as the originals.
+
+- Uninstall restores any backed-up original files, removes the files T7
+  Setup added and deletes the install record. Backup folders are kept.
+- Restore puts backed-up files back but leaves the other patch files and
+  the install record in place.
+
+To switch patch source or update to a newer release, run Uninstall first,
+then install again. The Uninstall and Restore buttons are in the GUI; the
+CLI cannot uninstall yet, but the GUI works on the same folder.
+
 Patch sources
 -------------
 Two sources are offered: Scroptss/T7Patch and shiversoftdev/t7patch. T7 Setup
@@ -54,7 +71,7 @@ Where things are kept
 ---------------------
 - Settings (Windows): %LocalAppData%\T7Setup\config.json
 - Settings (Linux): ~/.local/share/T7Setup/config.json
-- Backups: folders whose names start with T7Patch_Backup_
+- Backups: folders inside the game folder whose names start with T7Patch_Backup_
 - Install record: T7PatchInstaller.install.json, which lets an install be
   checked and removed later
 

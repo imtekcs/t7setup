@@ -27,6 +27,7 @@ Completed foundations do not close separate safety or game-compatibility gaps.
 
 - [ ] Review manifest path confinement including resolved paths, ownership rules, modified/unrelated-file preservation and protected game files.
 - [ ] Validate destination, permissions, free space, backup destination and conflicting operations before writes.
+- [x] Refuse a real install over an existing install record (dry run warns); skip other-platform archives in the asset fallback; re-check the download URL and cap download and archive size; refuse install destinations under links below the game folder (PR #43, `72dd42e`). Automated tests only; no manual published-application validation yet, and the CLI has no Uninstall or Restore.
 - [ ] Confirm destination/effects for Restore/Uninstall; document precise source-specific behavior.
 - [ ] Test cancellation, failed downloads, unwritable/invalid destinations and isolated rollback/interruption behavior. Never fault-test live games.
 - [x] Record user-reported Windows source-run shiversoftdev clean-install/uninstall and overwrite-backup/Restore/Uninstall-after-Restore tests, including unrelated sentinel preservation and paths with spaces; see VALIDATION.md for evidence and limitations.
