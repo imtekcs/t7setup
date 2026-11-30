@@ -35,7 +35,7 @@ The Linux GUI needs a desktop session plus the `libx11-6`, `libice6`, `libsm6` a
 
 ## Features
 
-The application provides game discovery (Steam paths, plus experimental Microsoft Store detection on Windows), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall (GUI only), progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch (Steam installs only), open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
+The application provides game discovery (Steam paths, plus experimental Microsoft Store detection on Windows), manual destination selection, multiple patch sources, latest-release download selection, previews and dry runs, optional backups, an installation manifest, Restore and Uninstall, progress and logs, remembered preferences, retry and resume for downloads, temporary file cleanup and redacted diagnostic export. GUI helpers include Steam status and launch (Steam installs only), open-folder and Linux launch guidance. These describe existing capabilities, not proof of every platform or failure case.
 
 Planned work, not yet implemented: a compatibility-focused guided default, controlled version selection, a streamlined GUI and improved operation summaries. A latest release is not automatically validated for AAE.
 
@@ -61,7 +61,7 @@ dotnet run --project src/T7Setup.Cli -- --help
 dotnet run --project src/T7Setup.Gui
 ```
 
-CLI options include `--path`, `--repo`, `--backup`, `--no-backup`, `--install`, `--force`, `--yes`, `--dry-run`, `--skip-update-check`, `--version` and `--help`. `--yes` requires `--install` unless `--dry-run` is specified. With `--yes`, a folder that fails BO3 validation is refused unless `--force` is also given. Example preview:
+CLI options include `--path`, `--repo`, `--backup`, `--no-backup`, `--install`, `--uninstall`, `--restore`, `--force`, `--yes`, `--dry-run`, `--skip-update-check`, `--version` and `--help`. `--yes` requires `--install` unless `--dry-run` is specified. With `--yes`, a folder that fails BO3 validation is refused unless `--force` is also given. `--uninstall` and `--restore` act on the folder given with `--path` (or the one you select), ask for confirmation unless `--yes` is given, and cannot be combined with each other, with `--install` or with `--dry-run`. Example preview:
 
 ```bash
 dotnet run --project src/T7Setup.Cli -- --path "/path/to/test/game" --repo Scroptss/T7Patch --dry-run
@@ -83,7 +83,7 @@ Restore and Uninstall are distinct. In the reported Scroptss sandbox test, Resto
 
 T7 Setup keeps one install record (`T7PatchInstaller.install.json`) in the game folder. While that record exists, a new install there is refused, because installing over it would save the already-patched files as the originals and break recovery. To switch patch source or update to a newer release, run Uninstall first, then install again. Uninstall restores backed-up original files, removes the files T7 Setup added and deletes the record. Backup folders are kept.
 
-Uninstall and Restore are available in the GUI only; the CLI cannot uninstall yet, but the GUI works on the same folder and record. A dry run in a folder that already has a record shows a warning instead of failing. If an install is refused but Uninstall reports nothing to uninstall, the record is unreadable: check it, then move it out of the game folder.
+Uninstall and Restore are in the GUI and in the CLI (`--uninstall` and `--restore`); both use the same folder and record. A dry run in a folder that already has a record shows a warning instead of failing. If an install is refused but Uninstall reports nothing to uninstall, the record is unreadable: check it, then move it out of the game folder.
 
 ## Logs and configuration
 

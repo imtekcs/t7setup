@@ -41,6 +41,8 @@ Steam button is turned off for it. Start the game from the Xbox app.
 Using the CLI
 -------------
   T7Setup --path "<game folder>" --dry-run --yes
+  T7Setup --path "<game folder>" --uninstall
+  T7Setup --path "<game folder>" --restore
   T7Setup --version
 
 Run without --yes to be asked before anything is changed. The source prompt
@@ -58,8 +60,8 @@ save the already-patched files as the originals.
   the install record in place.
 
 To switch patch source or update to a newer release, run Uninstall first,
-then install again. The Uninstall and Restore buttons are in the GUI; the
-CLI cannot uninstall yet, but the GUI works on the same folder.
+then install again. Use the Uninstall and Restore buttons in the GUI, or
+the --uninstall and --restore options on the command line.
 
 Patch sources
 -------------
