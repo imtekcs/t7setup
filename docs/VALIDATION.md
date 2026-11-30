@@ -1,10 +1,10 @@
 # Validation evidence
 
-Updated 2026-11-29. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
+Updated 2026-11-30. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
 
 ## Repository observations
 
-PR and run numbers refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository.
+PR #12, #13 and #16, and the run numbers recorded for them, refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository. PR numbers from #34 onward refer to this repository.
 
 PRs #12 and #13 are merged into main. #16 merged into the migration branch before integration. Their descriptions record historical tests as summarized in ROADMAP.md; those logs were not independently rerun here. global.json selects SDK 10.0.100 with latestFeature roll-forward and no prerelease.
 
@@ -121,6 +121,14 @@ These follow-ups validate only the recorded synthetic published Windows x64 sequ
 A few days before 2026-11-29, around the v1.2.2 release, the maintainer reported running the GUI on a native Pop!_OS 24.04 desktop and under WSLg. The exact date and the scope of what was checked were not recorded, and no logs, screenshots or hashes were kept.
 
 These are user-reported runs of an earlier version, not independently executed tests and not a test of v1.2.7 or later. They do not establish GUI install, Restore or Uninstall behavior on those systems, clean-machine runtime independence, or behavior on other desktops and minimal installs.
+
+## User-reported source-run CLI check (2026-11-29)
+
+The maintainer ran the CLI from source (reporting version 1.2.7) against a synthetic Windows folder containing a game marker and an original `settings.json`, using `shiversoftdev/t7patch` and the same archive SHA-256 recorded above. Installation with backup exited 0. A second install in the same folder was refused with a short message, exit code 1, no download and no stack trace. Uninstall exited 0 and reported the original `settings.json` restored. No hash inventory or retained evidence is recorded for this check. It does not cover the GUI, Linux or the Microsoft Store.
+
+## User-reported v1.2.8 release download check (2026-11-30)
+
+The release tag `v1.2.8` points to commit `e2be68a` (checked through the GitHub API). The tag-triggered Build run succeeded, including the tag/version check and the six-asset draft verification, before the release was published. The maintainer then downloaded the published assets; the Windows x64 and x86 archive SHA-256 values appeared in their `SHA256SUMS` files, and the extracted x64 CLI printed `1.2.8`. A hash match against a checksum file from the same release shows download integrity, not publisher authenticity. The Linux archive hash, the x86 binary, the GUI, installation from the published binaries and Microsoft Store installs were not tested in this check.
 
 ## Attribution and outstanding validation
 

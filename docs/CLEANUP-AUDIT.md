@@ -1,6 +1,6 @@
 # Cleanup audit
 
-Updated 2026-11-21. No file deletion is authorized by this documentation change. Narrowing scope removes commitments, not working implementation or test files.
+Updated 2026-11-30. No file deletion is authorized by this documentation change. Narrowing scope removes commitments, not working implementation or test files.
 
 ## Findings and decisions
 
