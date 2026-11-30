@@ -1,6 +1,6 @@
 # Validation evidence
 
-Updated 2026-11-23. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
+Updated 2026-11-29. User reports, repository metadata and fresh execution are distinct. See [roadmap](ROADMAP.md) and [compatibility matrix](COMPATIBILITY.md).
 
 ## Repository observations
 
@@ -115,6 +115,12 @@ Local evidence is under `Untrimmed-CLI-20261123-223116-9986e06e`, with trials `d
 Post-test repository inspection found a clean `main` at `efa642260b374225e848ad5dfbdeaad4d952c82e`, titled `fix: disable CLI trimming for Octokit compatibility (#24)`. Its CLI project diff disables trimming and removes `TrimMode=partial`, retaining self-contained and single-file settings. A comparison of `src` between original fix commit `43231e2` and current main showed no differences. This reconciles source history; source equivalence alone does not cryptographically establish the tested executable's build provenance.
 
 These follow-ups validate only the recorded synthetic published Windows x64 sequences. They do not establish clean-machine runtime independence, published Windows x86 or Linux lifecycle behavior, both-source coverage, cancellation/failure/interruption safety, actual BO3/AAE/AAE Lite compatibility, signing, or release readiness. Unattended error-path behavior and other argument combinations remain untested here. Local evidence has not been uploaded or independently reviewed; private absolute paths and configuration/backup contents are omitted.
+
+## User-reported Linux GUI runs
+
+A few days before 2026-11-29, around the v1.2.2 release, the maintainer reported running the GUI on a native Pop!_OS 24.04 desktop and under WSLg. The exact date and the scope of what was checked were not recorded, and no logs, screenshots or hashes were kept.
+
+These are user-reported runs of an earlier version, not independently executed tests and not a test of v1.2.7 or later. They do not establish GUI install, Restore or Uninstall behavior on those systems, clean-machine runtime independence, or behavior on other desktops and minimal installs.
 
 ## Attribution and outstanding validation
 
