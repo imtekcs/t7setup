@@ -48,7 +48,7 @@ public class PatchInstaller
         var overwrites = plan.Where(p => p.WillOverwrite).ToList();
         progress?.Report($"Files to install: {plan.Count} ({overwrites.Count} will overwrite existing files)");
 
-        var hasExistingInstall = File.Exists(Path.Combine(gameRoot, ManifestFileName));
+        var hasExistingInstall = HasInstallRecord(gameRoot);
         if (dryRun)
         {
             if (hasExistingInstall)
@@ -188,6 +188,9 @@ public class PatchInstaller
             }
         }
     }
+
+    public static bool HasInstallRecord(string gamePath) =>
+        File.Exists(Path.Combine(Path.GetFullPath(gamePath), ManifestFileName));
 
     private static void RemoveBackupFolderIfEmpty(string? backupRoot)
     {

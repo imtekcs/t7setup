@@ -91,6 +91,9 @@ public static class GameValidator
         if (found.Count == 0)
             return (false, null);
 
-        return (true, string.Join(", ", found.Distinct()));
+        var comparer = OperatingSystem.IsWindows()
+            ? StringComparer.OrdinalIgnoreCase
+            : StringComparer.Ordinal;
+        return (true, string.Join(", ", found.Distinct(comparer)));
     }
 }
