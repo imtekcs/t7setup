@@ -4,7 +4,7 @@ Updated 2026-11-30. User reports, repository metadata and fresh execution are di
 
 ## Repository observations
 
-PR #12, #13 and #16, and the run numbers recorded for them, refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository. PR numbers from #34 onward refer to this repository.
+PR #12, #13 and #16, and the run numbers recorded for them, refer to this project's earlier repository, which is no longer available. They do not match pull requests in this repository. PR numbers from #34 onward refer to this repository. Lower PR numbers and some commit hashes recorded in the older entries below may come from the earlier repository: the commits `efa6422`, `bcbdbb4`, `a461851` and `c4f5f25` were checked and are not present in this repository, and PR #24 here is an unrelated version bump.
 
 PRs #12 and #13 are merged into main. #16 merged into the migration branch before integration. Their descriptions record historical tests as summarized in ROADMAP.md; those logs were not independently rerun here. global.json selects SDK 10.0.100 with latestFeature roll-forward and no prerelease.
 
@@ -112,7 +112,7 @@ Local evidence is under `Untrimmed-CLI-20261123-223116-9986e06e`, with trials `d
 
 ### Repository reconciliation and limits
 
-Post-test repository inspection found a clean `main` at `efa642260b374225e848ad5dfbdeaad4d952c82e`, titled `fix: disable CLI trimming for Octokit compatibility (#24)`. Its CLI project diff disables trimming and removes `TrimMode=partial`, retaining self-contained and single-file settings. A comparison of `src` between original fix commit `43231e2` and current main showed no differences. This reconciles source history; source equivalence alone does not cryptographically establish the tested executable's build provenance.
+Post-test repository inspection found a clean `main` at `efa642260b374225e848ad5dfbdeaad4d952c82e`, titled `fix: disable CLI trimming for Octokit compatibility (#24)` in the earlier repository (not a commit or PR of this repository). Its CLI project diff disables trimming and removes `TrimMode=partial`, retaining self-contained and single-file settings. A comparison of `src` between original fix commit `43231e2` and current main showed no differences. This reconciles source history; source equivalence alone does not cryptographically establish the tested executable's build provenance.
 
 These follow-ups validate only the recorded synthetic published Windows x64 sequences. They do not establish clean-machine runtime independence, published Windows x86 or Linux lifecycle behavior, both-source coverage, cancellation/failure/interruption safety, actual BO3/AAE/AAE Lite compatibility, signing, or release readiness. Unattended error-path behavior and other argument combinations remain untested here. Local evidence has not been uploaded or independently reviewed; private absolute paths and configuration/backup contents are omitted.
 
