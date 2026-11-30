@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>T7Setup.Cli</RootNamespace>
     <AssemblyName>T7Setup</AssemblyName>
-    <Version>1.2.7</Version>
+    <Version>1.2.8</Version>
     <Description>Portable game-patch utility CLI for Black Ops 3</Description>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
