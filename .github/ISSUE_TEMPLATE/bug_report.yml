@@ -12,7 +12,7 @@ body:
     attributes:
       label: T7 Setup version
       description: Output of `T7Setup --version`, or the version shown in the GUI.
-      placeholder: "1.2.7"
+      placeholder: "1.2.8"
     validations:
       required: true
   - type: dropdown
