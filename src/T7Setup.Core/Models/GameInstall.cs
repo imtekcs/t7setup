@@ -13,6 +13,7 @@ public class GameInstall
     public required string Path { get; init; }
     public InstallType Type { get; init; }
     public string? DisplayName { get; init; }
+    public string? Warning { get; init; }
 
     public override string ToString()
     {

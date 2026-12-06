@@ -25,7 +25,9 @@ public static class GameValidator
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
             return (false, "Path does not exist.");
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+        if (isWindows)
         {
             foreach (var marker in WindowsMarkers)
             {
@@ -34,7 +36,7 @@ public static class GameValidator
             }
         }
 
-        // Fallback / Linux / Proton: look for typical folder structure
+        // Typical folder structure / common markers
         int hits = CommonMarkers.Count(m =>
             Directory.Exists(Path.Combine(path, m)) ||
             File.Exists(Path.Combine(path, m)));
@@ -42,15 +44,13 @@ public static class GameValidator
         if (hits >= 2)
             return (true, "Folder structure looks like Black Ops 3.");
 
-        // Last resort: any file that looks like the main binary under Proton
-        var files = Directory.EnumerateFiles(path, "*", SearchOption.TopDirectoryOnly)
-            .Select(Path.GetFileName)
-            .Where(f => f != null && f.Contains("BlackOps", StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        // Linux / Proton: Proton installs still contain the Windows executable.
+        // Require BlackOps3.exe OR at least two common markers (above).
+        if (!isWindows && File.Exists(Path.Combine(path, "BlackOps3.exe")))
+            return (true, "Black Ops 3 executable found (Proton/Linux).");
 
-        if (files.Count > 0)
-            return (true, $"Found likely game files: {string.Join(", ", files)}");
-
+        // No 'any file containing BlackOps' fallback: a lone BlackOps-named file is not enough.
+        // Require BlackOps3.exe OR at least two common markers. Windows markers above are unchanged.
         return (false, "Could not confirm this is a Black Ops 3 installation (missing BlackOps3.exe / typical folders).");
     }
 
