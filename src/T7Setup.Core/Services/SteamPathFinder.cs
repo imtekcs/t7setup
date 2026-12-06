@@ -11,9 +11,12 @@ public static class SteamPathFinder
     private const string Bo3FolderName = "Call of Duty Black Ops III";
 
     public static List<GameInstall> FindInstalls()
+        => FindInstalls(GetPossibleSteamRoots());
+
+    public static List<GameInstall> FindInstalls(IEnumerable<string> steamRoots)
     {
         var results = new List<GameInstall>();
-        var libraryPaths = GetSteamLibraryPaths();
+        var libraryPaths = GetSteamLibraryPaths(steamRoots);
 
         Logger.Info($"Steam libraries discovered: {libraryPaths.Count}");
 
@@ -22,52 +25,86 @@ public static class SteamPathFinder
             var commonPath = Path.Combine(library, "steamapps", "common");
             var gamePath = Path.Combine(commonPath, Bo3FolderName);
 
-            if (Directory.Exists(gamePath))
-                AddIfNew(results, gamePath, InstallType.Steam);
-
             var manifestPath = Path.Combine(library, "steamapps", $"appmanifest_{Bo3AppId}.acf");
-            if (File.Exists(manifestPath))
+            var hasManifest = File.Exists(manifestPath);
+
+            // Steam install found through appmanifest_311210.acf
+            if (hasManifest)
             {
                 var installDir = ParseInstallDirFromManifest(manifestPath);
-                if (!string.IsNullOrEmpty(installDir))
+                var resolved = PathIdentity.ResolveInstallDir(commonPath, installDir ?? string.Empty);
+                if (resolved is null)
                 {
-                    var resolved = Path.Combine(commonPath, installDir);
-                    if (Directory.Exists(resolved))
-                        AddIfNew(results, resolved, InstallType.Steam);
+                    Logger.Warn($"Steam manifest installdir was ignored (unsafe value): '{installDir}' in {manifestPath}");
+                }
+                else if (Directory.Exists(resolved))
+                {
+                    AddIfNew(results, resolved, InstallType.Steam, ReadStateFlagsWarning(manifestPath));
                 }
             }
+
+            // Default folder (no warning requirement; folder without manifest has no warning)
+            if (Directory.Exists(gamePath))
+                AddIfNew(results, gamePath, InstallType.Steam, null);
         }
 
         return results;
     }
 
-    private static void AddIfNew(List<GameInstall> list, string path, InstallType type)
+    private static void AddIfNew(List<GameInstall> list, string path, InstallType type, string? warning)
     {
-        if (list.Any(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)))
+        var canonical = PathIdentity.Canonical(path);
+        if (list.Any(r => PathIdentity.Comparer.Equals(r.Path, canonical)))
             return;
 
         list.Add(new GameInstall
         {
-            Path = path,
+            Path = canonical,
             Type = type,
-            DisplayName = "Steam"
+            DisplayName = "Steam",
+            Warning = warning
         });
-        Logger.Info($"Found Steam BO3 at: {path}");
+        Logger.Info($"Found Steam BO3 at: {canonical}");
     }
 
-    private static List<string> GetSteamLibraryPaths()
+    private const int StateFlagsFullyInstalled = 4;
+
+    private static string? ReadStateFlagsWarning(string manifestPath)
+    {
+        string? raw = null;
+        try
+        {
+            var content = File.ReadAllText(manifestPath);
+            var match = Regex.Match(content, @"""StateFlags""\s+""([^""]+)""", RegexOptions.IgnoreCase);
+            if (match.Success)
+                raw = match.Groups[1].Value;
+        }
+        catch
+        {
+            raw = null;
+        }
+
+        if (raw is not null && int.TryParse(raw, out var flags) && flags == StateFlagsFullyInstalled)
+            return null;
+
+        var shown = raw ?? "?";
+        return $"Steam reports this install is updating or unfinished (state flags {shown}). Let Steam finish first.";
+    }
+
+    private static List<string> GetSteamLibraryPaths(IEnumerable<string> steamRoots)
     {
         var libraries = new List<string>();
-        var steamRoots = GetPossibleSteamRoots();
 
         foreach (var root in steamRoots)
         {
             if (string.IsNullOrEmpty(root) || !Directory.Exists(root))
                 continue;
 
-            libraries.Add(root);
+            var canonicalRoot = PathIdentity.Canonical(root);
+            if (!libraries.Contains(canonicalRoot, PathIdentity.Comparer))
+                libraries.Add(canonicalRoot);
 
-            var vdfPath = Path.Combine(root, "steamapps", "libraryfolders.vdf");
+            var vdfPath = Path.Combine(canonicalRoot, "steamapps", "libraryfolders.vdf");
             if (!File.Exists(vdfPath))
                 continue;
 
@@ -78,8 +115,11 @@ public static class SteamPathFinder
                 foreach (Match match in matches)
                 {
                     var path = match.Groups[1].Value.Replace("\\\\", "\\");
-                    if (Directory.Exists(path) && !libraries.Contains(path, StringComparer.OrdinalIgnoreCase))
-                        libraries.Add(path);
+                    if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+                        continue;
+                    var canonical = PathIdentity.Canonical(path);
+                    if (!libraries.Contains(canonical, PathIdentity.Comparer))
+                        libraries.Add(canonical);
                 }
             }
             catch (Exception ex)
@@ -88,7 +128,7 @@ public static class SteamPathFinder
             }
         }
 
-        return libraries.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return libraries.Distinct(PathIdentity.Comparer).ToList();
     }
 
     private static List<string> GetPossibleSteamRoots()
@@ -122,7 +162,7 @@ public static class SteamPathFinder
             roots.Add(Path.Combine(home, ".steam", "debian-installation"));
         }
 
-        return roots.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return roots.Where(Directory.Exists).Select(PathIdentity.Canonical).Distinct(PathIdentity.Comparer).ToList();
     }
 
     private enum Hive { CurrentUser, LocalMachine }

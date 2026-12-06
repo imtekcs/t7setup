@@ -148,7 +148,11 @@ else if (selected is null)
 {
     Console.WriteLine($"Found {installs.Count} installation(s):");
     for (int i = 0; i < installs.Count; i++)
+    {
         Console.WriteLine($"  [{i + 1}] {installs[i]}");
+        if (!string.IsNullOrEmpty(installs[i].Warning))
+            Console.WriteLine($"      [!] {installs[i].Warning}");
+    }
     Console.WriteLine($"  [{installs.Count + 1}] Enter path manually");
     Console.WriteLine();
 
