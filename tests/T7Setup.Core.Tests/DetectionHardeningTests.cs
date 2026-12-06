@@ -59,6 +59,8 @@ public sealed class DetectionHardeningTests : IDisposable
     [InlineData(".")]
     public void installdir_traversal_gives_no_install(string installDir)
     {
+        if (!OperatingSystem.IsWindows() && installDir.Contains('\\'))
+            return; // backslash is a normal file-name character on Linux, not a separator
         var lib = Path.Combine(root, "lib2_" + Guid.NewGuid().ToString("N"));
         var common = Common(lib);
         Directory.CreateDirectory(common);
@@ -211,6 +213,8 @@ public sealed class DetectionHardeningTests : IDisposable
     [InlineData("..\\x")]
     public void ResolveInstallDir_rejects_empty_dot_dotdot(string value)
     {
+        if (!OperatingSystem.IsWindows() && value.Contains('\\'))
+            return; // backslash is a normal file-name character on Linux, not a separator
         Assert.Null(PathIdentity.ResolveInstallDir(Path.Combine(root, "common"), value));
     }
 
